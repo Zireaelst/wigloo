@@ -56,11 +56,12 @@ html, body { background: var(--mavi); }
 
 /* ---------- Ana sayfa ---------- */
 .home::before, body:has(.phone)::before { background: var(--mavi) url(/k/z-telefon.webp) center / 100% 100% no-repeat; }
-.home::before { background: #1a5f9e url(/k/ana.webp) 0 50% / cover no-repeat; }
+/* Pencere kareye yaklaştıkça resim sola kayar, televizyon yazının altına girmez */
+.home::before { background: #1a5f9e url(/k/ana.webp) min(0px, 50vw - 86vh) 50% / cover no-repeat; }
 .home { grid-template-columns: 1fr min(41vw, 560px); grid-template-rows: auto auto; align-content: center; gap: 22px; padding: 4vh 5vw 4vh 0; }
 .home-l, .home-r { grid-column: 2; padding: 0; max-width: none; } .home-l { gap: 14px; align-self: end; } .home-r { align-self: start; }
 .home-l h1 { font-size: clamp(2.2rem, 4vw, 4rem); } .home-l p { max-width: 34ch; font-weight: 600; }
-@media (max-width: 800px) {
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
   .home::before { background: var(--mavi) url(/k/z-telefon.webp) center / 100% 100% no-repeat; }
   .home { display: block; padding: 0 16px 36px; }
   .home::after { content: ""; display: block; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 64vw; background: url(/k/ana.webp) 4% 42% / 178vw auto; border-bottom: 4px solid var(--ink); }

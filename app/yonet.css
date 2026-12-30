@@ -64,7 +64,7 @@ body:has(.desk)::before { content: ""; position: fixed; inset: 0; z-index: -1; b
 .dil button { min-width: 44px; min-height: 40px; font-weight: 800; color: var(--ink); background: none; } .dil button[aria-pressed=true] { background: var(--sari); }
 .join-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .phone.join .join-h .logo { margin-top: 0; align-self: center; }
 .home-l .dil { position: absolute; top: 28px; right: 28px; z-index: 5; }
-.home-f { display: flex; gap: 8px; } .home-f a { color: #fff; font-weight: 650; padding: 10px 8px; }
+.home-f { display: flex; gap: 8px; } .home-f a { color: #fff; font-weight: 650; padding: 10px 12px; border-radius: 10px; background: #1a5f9e; }
 .hesap ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; } .hesap li { display: flex; align-items: center; gap: 8px; } .hesap li b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hesap li small { display: block; font-weight: 600; letter-spacing: .08em; }
 .hesap-a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: .9rem; } .hesap-a span { flex: 1 1 100%; overflow-wrap: anywhere; } .hesap-a button { background: none; text-decoration: underline; font-weight: 650; min-height: 40px; color: var(--ink); }
 .gizli { position: relative; max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 18px; } .gizli h1 { font-size: clamp(2rem, 6vw, 3.4rem); color: var(--sari); } .gizli h2 { font-size: 1.15rem; margin-bottom: 6px; } .gizli section { margin-bottom: 14px; } .gizli ul { padding-left: 1.1em; margin: 0; display: grid; gap: 6px; } .gizli section a { color: var(--ink); font-weight: 700; }
