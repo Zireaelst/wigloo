@@ -1,0 +1,14 @@
+node_modules
+.next
+.data
+.env*
+!.env.example
+public/pdfjs
+public/e
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+supabase/.temp
+
+# Testlerin ekran görüntüleri
+docs/ekran

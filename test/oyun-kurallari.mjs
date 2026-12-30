@@ -1,0 +1,31 @@
+// Reklam arası oyunlarının kuralları
+import { bitti, oda, ok } from "./ortak.mjs";
+const { code, host, bots, B, op, vw, nx } = await oda(8, 2);
+ok("yetkisiz oyun açamaz", (await op(B[0], { op: "game", kind: "laf" })).s === 403);
+await op(host, { op: "game", kind: "laf" }); let v = await vw(); ok("laf açıldı, {ad} doldu", v.room.phase === "game" && !v.room.game.prompt.includes("{ad}"));
+await nx(); v = await vw(); let g = v.room.game;
+await Promise.all(B.slice(0, 7).map((t, i) => op(t, { op: "gsub", game: g.id, text: "cevap" + i }))); v = await vw(); ok("7 kişi eşzamanlı yazdı", v.played.length === 7);
+ok("cevap metni oylamadan önce sızmaz", !JSON.stringify(v).includes("cevap3"));
+await nx(); v = await vw(host); ok("oylamada imza gizli (TV dahil)", v.room.game.entries.length === 7 && v.room.game.entries.every((e) => !e.by)); 
+const own = await Promise.all(B.map(async (t) => (await vw(t)).me.own));
+ok("kendine oy yok", (await op(B[0], { op: "gvote", game: g.id, target: own[0] })).s === 400);
+await Promise.all(B.map((t, i) => op(t, { op: "gvote", game: g.id, target: i === 0 ? own[1] : own[0] })));
+await nx(); v = await vw(); ok("kazanan ve puan doğru", v.room.game.winners[0] === bots[0].id && v.scores[bots[0].id] === 700 && v.scores[bots[1].id] === 100 && v.room.game.entries[0].by === bots[0].id);
+await nx(); ok("lobiye döndü", (await vw()).room.phase === "lobby");
+await op(host, { op: "game", kind: "ciz", prompt: "Halı sahada" }); await nx(); const ab = await Promise.all(B.map(async (t) => (await vw(t)).me.about));
+ok("herkes başka birini çiziyor", new Set(ab).size === 8 && ab.every((a, i) => a && a !== bots[i].id)); ok("eşleşme herkese açık değil", !(await vw(host)).room.game.about);
+ok("dış resim reddedilir", (await op(B[0], { op: "gsub", game: (await vw()).room.game.id, img: "https://x.com/a.png" })).s === 400);
+await nx(); ok("boş tur çökmüyor", (await vw()).room.game.step === "reveal"); await nx();
+await op(host, { op: "game", kind: "kim" }); await nx(); g = (await vw()).room.game; await Promise.all(B.map((t, i) => op(t, { op: "gvote", game: g.id, target: bots[i < 5 ? 2 : 3].id }))); await nx(); v = await vw();
+ok("çoğunluk puanı", v.room.game.winners[0] === bots[2].id && v.scores[bots[0].id] === 800 && v.scores[bots[7].id] === undefined);
+await op(host, { op: "game", kind: "bomba" }); ok("tur sonunda yenisi açılır, dönüş yeri korunur", (await vw()).room.game.back === "lobby"); await nx(); v = await vw(B[0]); g = v.room.game;
+ok("patlama anı oyunculara gitmiyor", g.boomAt === undefined); ok("TV patlama anını biliyor", (await vw(host)).room.game.boomAt > 0);
+const h = bots.find((b) => b.id === v.bomb.holder), o = bots.find((b) => b.id !== h.id), z = bots.find((b) => b !== h && b !== o);
+ok("bombası olmayan atamaz", !(await op(o.token, { op: "gpass", game: g.id, to: z.id })).ok); await op(h.token, { op: "gpass", game: g.id, to: o.id });
+ok("geri atılamaz", (await op(o.token, { op: "gpass", game: g.id, to: h.id })).s === 400); await op(o.token, { op: "gpass", game: g.id, to: z.id }); await nx(); v = await vw();
+ok("elinde patlayan bulundu", v.room.game.winners[0] === z.id && v.bomb.passes === 2);
+await nx(); await op(host, { op: "stage", player: bots[1].id }); ok("sunum ortasında oyun açılamaz", (await op(host, { op: "game", kind: "kim" })).s === 409);
+await op(host, { op: "jump", to: "awardsIntro" }); await nx(); const seen = []; for (let i = 0; i < 40; i++) { v = await vw(); if (v.room.phase !== "award") break; seen.push(v.room.award.id); if (v.room.award.step === "duel") break; await nx(); }
+ok("reyting ödülü verildi", v.room.phase === "finale" && v.room.results.reyting?.winners.length === 1);
+await op(host, { op: "reset" }); v = await vw(); ok("sıfırlama puanları siler", !Object.keys(v.scores).length && v.room.phase === "lobby");
+bitti("oyun kuralları");

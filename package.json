@@ -1,0 +1,35 @@
+{
+  "name": "wigloo",
+  "version": "1.0.0",
+  "description": "A party game for the living room: the TV is the stage, phones are the ballots.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/assets.mjs && next dev",
+    "build": "node scripts/assets.mjs && next build",
+    "start": "next start -H 0.0.0.0",
+    "parti": "npm run build && npm run start",
+    "test": "node test/hepsi.mjs"
+  },
+  "dependencies": {
+    "@lobehub/fluent-emoji-3d": "^1.1.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@supabase/supabase-js": "^2.121.0",
+    "canvas-confetti": "^1.9.4",
+    "next": "^16.5.3",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  }
+}

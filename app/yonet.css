@@ -1,0 +1,70 @@
+/* Yönetim masası (/yonet), hazırlık sayfası (/hazirla) ve karne */
+body:has(.desk)::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--mavi) url(/k/z-telefon.webp) center / cover; }
+.desk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr); gap: 20px 24px; align-items: start; max-width: 1560px; margin: 0 auto; padding: 18px 24px 32px; }
+.desk-h { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; color: #fff; }
+.desk-h h1 { font: 400 1.25rem var(--f-disp); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-h > b { font: 400 1.25rem var(--f-disp); letter-spacing: .12em; background: var(--ink); color: var(--sari); border-radius: 10px; padding: 6px 14px; }
+.desk > .err { grid-column: 1 / -1; }
+.desk-l, .desk-r { display: grid; gap: 18px; min-width: 0; } .desk-l { position: sticky; top: 16px; }
+.desk-tv { aspect-ratio: 16 / 9; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); background: var(--ink); } .desk-tv iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+.desk-now { display: flex; flex-wrap: wrap; gap: 10px 28px; color: #fff; min-height: 62px; } .desk-now > p { display: grid; align-content: start; gap: 4px; } .desk-now small { font-weight: 650; } .desk-now b { font-size: 1.2rem; font-weight: 850; }
+.desk-late { flex: 1; } .desk-late > span { display: flex; flex-wrap: wrap; gap: 6px; } .desk-late > span > span { display: inline-flex; align-items: center; gap: 6px; background: var(--kagit); color: var(--ink); border: 2px solid var(--ink); border-radius: 99px; padding: 2px 12px 2px 3px; font-weight: 750; font-size: .92rem; } .desk-late .ava { font-size: 11px; }
+.desk-go { display: grid; grid-template-columns: 1fr 3fr; gap: 14px; } .desk-go .btn { min-height: 76px; font-size: 1.15rem; } .desk-go .hot { font: 400 1.6rem var(--f-disp); }
+.desk-s { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; } .desk-s button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; background: var(--kagit); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; font-size: .8rem; font-weight: 700; } .desk-s button:active { background: var(--sari); } .desk-s .emo-i { width: 40px; height: 40px; }
+.desk-p { display: grid; gap: 16px; } .desk-p .tabs { flex: 1; } .desk-p .g-cards { grid-template-columns: 1fr 1fr; } .desk-p .m-list li { flex-wrap: wrap; gap: 8px; } .desk-p .m-list li + li { border-top: 2px solid rgb(0 0 0 / .12); } .desk-p .m-list button { padding: 8px 11px; font-size: .88rem; } .desk-p .m-list .ava { font-size: 17px; } .desk-p .m-cats li { grid-template-columns: 52px 1fr 44px; } .desk-p .m-cats li input:nth-of-type(3) { grid-column: 2; grid-row: 2; }
+.desk-k summary { font: 400 1.1rem var(--f-disp); cursor: pointer; } .desk-k > div { display: flex; align-items: center; gap: 14px; padding-top: 14px; } .desk-k p { flex: 1; min-width: 0; display: grid; gap: 2px; } .desk-k small { line-height: 1.35; } .desk-k a { color: #15588f; font-weight: 750; text-decoration: underline; overflow-wrap: anywhere; }
+.desk .toast { position: fixed; left: 50%; bottom: 24px; top: auto; translate: -50% 0; background: var(--kirmizi); color: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 12px 18px; font-weight: 700; z-index: 20; }
+@media (max-width: 1000px) { .desk { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 28px; } .desk-l { position: static; } .desk-h { flex-wrap: wrap; } .desk-h h1 { order: 3; flex-basis: 100%; } .desk-s { grid-template-columns: repeat(4, 1fr); } .desk-k > div { flex-wrap: wrap; } }
+.home-m { color: #fff; font-weight: 650; } .home-m a { display: inline-block; margin: 4px 0 4px 6px; background: var(--kagit); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 10px; padding: 6px 12px; font-weight: 850; letter-spacing: .06em; }
+
+/* Hazırlık sayfası */
+.prep aside > h2 { font: 400 1.2rem var(--f-disp); color: #fff; margin-bottom: 12px; } .prep-in { display: grid; gap: 24px; } .prep #sunum { display: grid; gap: 16px; min-width: 0; align-content: start; }
+@media (min-width: 960px) { .phone.prep { max-width: 1160px; } .prep-in { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; } .prep aside { position: sticky; top: 16px; } }
+.ready small { font-weight: 600; } .ready .btn { justify-self: start; }
+
+/* Karne: TV */
+.score { width: calc(var(--u) * 79); display: grid; gap: calc(var(--u) * 2.6); justify-items: center; margin-top: calc(var(--u) * -2); }
+.score header { width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 2.4); min-height: calc(var(--u) * 13); } .score header > .ava { font-size: calc(var(--u) * 5); flex: none; } .score header > div { flex: 1; min-width: 0; }
+.score h1 { font: 400 calc(var(--u) * 5.4)/1.1 var(--f-disp); color: var(--sari); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; filter: drop-shadow(.055em .06em 0 var(--kirmizi)); } .score header p { color: #fff; font-weight: 700; font-size: calc(var(--u) * 2); margin-top: calc(var(--u) * .6); }
+.score strong { position: relative; display: grid; justify-items: center; font: 400 calc(var(--u) * 9)/1 var(--f-disp); color: var(--ink); background: var(--sari); border: var(--ln) solid var(--ink); border-radius: calc(var(--u) * 1.4); box-shadow: var(--sh) var(--sh) 0 var(--ink); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); animation: win .6s var(--back) both; }
+.score strong em { display: flex; align-items: center; gap: .4em; font: 800 calc(var(--u) * 1.7)/1 var(--f-body); margin-top: calc(var(--u) * 2); } .score strong .emo-i { width: 2em; height: 2em; margin: -.4em 0; }
+.pads { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1.6) calc(var(--u) * 1.8); }
+.pads li { display: grid; justify-items: center; } .pads b { width: calc(var(--u) * 7.6); height: calc(var(--u) * 7.6); display: grid; place-items: center; border-radius: 50%; border: var(--ln) solid var(--ink); background: var(--kagit); color: var(--ink); font: 400 calc(var(--u) * 4)/1 var(--f-disp); } .pads .ava { font-size: calc(var(--u) * 2.7); margin-top: calc(var(--u) * -1.1); }
+.pads li > b { opacity: .45; transform: translateY(calc(var(--u) * 1)); transition: transform .25s, opacity .25s; } .pads .in > b { opacity: 1; transform: none; background: var(--sari); } .pads .up > b { opacity: 1; background: var(--kirmizi); color: #fff; transform: none; animation: win .4s var(--back) both; } .score:not(.open) .pads li:not(.in) .ava { filter: grayscale(.8); }
+.score-n { background: var(--kagit); color: var(--ink); border: var(--ln) solid var(--ink); border-radius: 99px; padding: .4em 1.4em; font-weight: 800; }
+
+/* Karne: telefon */
+.score-p .card { display: flex; align-items: center; gap: 14px; } .score-p .card .ava { font-size: 30px; flex: none; } .score-p h1 { font: 400 1.35rem/1.2 var(--f-disp); }
+.nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; } .nums button { aspect-ratio: 1; font: 400 1.7rem var(--f-disp); }
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .stamps button { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; font-weight: 750; font-size: .9rem; } .stamps .emo-i { width: 46px; height: 46px; }
+.nums button, .stamps button { background: var(--kagit); color: var(--ink); border: var(--ln) solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); } :is(.nums, .stamps) button[aria-pressed=true] { background: var(--sari); transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.score-p .muted { color: #fff; opacity: 1; }
+
+/* Kazananın büyük yüzü çerçevesizken yuvarlak durur; unvan, ismin gölgesinin altında kalmaz */
+.g-who .win-a.n1 .ava { width: calc(var(--u) * 25); height: calc(var(--u) * 25); border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * .5) var(--kagit), 0 0 0 calc(var(--u) * .8) var(--ink); }
+.win-t h1 + span { display: block; margin-top: calc(var(--u) * 1.4); }
+
+/* Masadan sunum yükleme ve sıra */
+.desk-d { display: grid; gap: 14px; } .desk-d header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; } .desk-d h2 { font: 400 1.1rem var(--f-disp); }
+.desk-d ol, .desk-d ul { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; } .desk-d li { display: flex; align-items: center; gap: 10px; min-width: 0; } .desk-d li > b { min-width: 1.4em; text-align: center; font: 400 1.1rem var(--f-disp); } .desk-d li > b:empty { display: none; }
+.desk-d li > span:not(.ava) { flex: 1; min-width: 0; font-weight: 800; overflow-wrap: anywhere; } .desk-d small { display: block; font-weight: 600; font-size: .85rem; } .desk-d .ava { font-size: 17px; flex: none; }
+.desk-d li > button { width: 44px; height: 44px; flex: none; background: #fffdf6; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; font-weight: 800; } .desk-d li > button:disabled { opacity: .35; }
+.desk-d li label { flex: 1; min-width: 0; display: grid; gap: 4px; } .desk-d li label > small:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-d .m-row { display: flex; flex-wrap: wrap; gap: 12px; } .desk-d label.btn { position: relative; cursor: pointer; } .desk-d label.btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } .desk-d label.btn:focus-within { outline: 3px solid var(--mavi); outline-offset: 3px; } .desk-b { font-weight: 800; }
+
+/* Sırayla gidilen gecede "sıradaki sunucu" */
+.desk-d li input { width: 100%; min-height: 46px; padding: 8px 12px; background: #fffdf6; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; font: inherit; font-weight: 700; }
+.siradaki { width: calc(var(--u) * 80); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(var(--u) * 5); } .siradaki .roll { width: 100%; } .siradaki .roll > div { min-width: 0; max-width: calc(var(--u) * 46); } .siradaki .roll h1 { font-size: calc(var(--u) * 7); overflow-wrap: anywhere; }
+.siradaki-q { background: var(--kagit); color: var(--ink); border: var(--ln) solid var(--ink); border-radius: 99px; padding: .4em 1.4em; font-weight: 800; font-size: calc(var(--u) * 2); }
+.desk-t { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; min-height: 44px; cursor: pointer; } .desk-t input { width: 24px; height: 24px; accent-color: var(--kirmizi); flex: none; }
+.desk-d li > button.sure { width: auto; padding: 0 12px; background: var(--kirmizi); color: #fff; }
+
+.move { margin-top: 16px; } .move summary { cursor: pointer; font-weight: 800; min-height: 32px; } .move[open] summary { margin-bottom: 8px; } .move-qr { width: min(220px, 100%); margin: 12px auto 0; } .move-qr svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.dil { display: inline-flex; border: 2.5px solid var(--ink); border-radius: 12px; overflow: hidden; width: max-content; background: var(--krem); }
+.dil button { min-width: 44px; min-height: 40px; font-weight: 800; color: var(--ink); background: none; } .dil button[aria-pressed=true] { background: var(--sari); }
+.join-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .phone.join .join-h .logo { margin-top: 0; align-self: center; }
+.home-l .dil { position: absolute; top: 28px; right: 28px; z-index: 5; }
+.home-f { display: flex; gap: 8px; } .home-f a { color: #fff; font-weight: 650; padding: 10px 8px; }
+.hesap ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; } .hesap li { display: flex; align-items: center; gap: 8px; } .hesap li b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hesap li small { display: block; font-weight: 600; letter-spacing: .08em; }
+.hesap-a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: .9rem; } .hesap-a span { flex: 1 1 100%; overflow-wrap: anywhere; } .hesap-a button { background: none; text-decoration: underline; font-weight: 650; min-height: 40px; color: var(--ink); }
+.gizli { position: relative; max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 18px; } .gizli h1 { font-size: clamp(2rem, 6vw, 3.4rem); color: var(--sari); } .gizli h2 { font-size: 1.15rem; margin-bottom: 6px; } .gizli section { margin-bottom: 14px; } .gizli ul { padding-left: 1.1em; margin: 0; display: grid; gap: 6px; } .gizli section a { color: var(--ink); font-weight: 700; }
