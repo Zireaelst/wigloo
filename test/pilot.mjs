@@ -42,7 +42,7 @@ try {
   await tur((g) => g.step === "reveal"); await T[0].getByText("Zincirler TV'de").waitFor(); await T[0].locator(".pad-e button").first().tap();
   await tv.locator(".g-chain li.last.on").waitFor({ timeout: 20000 }); await bekle(900); await cek(tv, "zincir-sonuc");
   ok("zincirdeki çizimler TV'de yüklendi, kart taşmıyor", await tv.locator(".g-chain").evaluate((c) => [...c.querySelectorAll("li > div img")].length === 2 && [...c.querySelectorAll("li > div img")].every((i) => i.naturalWidth > 0) && [...c.querySelectorAll("li > div")].every((d) => d.scrollHeight <= d.clientHeight + 1 && d.scrollWidth <= d.clientWidth + 1) && c.getBoundingClientRect().bottom < innerHeight));
-  ok("düğme sonraki zinciri söylüyor", (await masa.locator(".desk-go .hot").textContent()) === "Sonraki zincir"); await ileri(); await tur((g) => g.show === 1); for (let k = 0; k < 4; k++) { await bekle(500); await ileri(); } await tur((g) => !g);
+  ok("düğme sonraki zinciri söylüyor", (await masa.locator(".desk-go .hot").textContent()) === "Sonraki zincir"); await ileri(); await tur((g) => g.show === 1); for (let k = 2; k < 6; k++) { await bekle(500); await ileri(); await tur((g) => (k < 5 ? g?.show === k : !g)); }
 
   // Fırlatma
   const S = (kind, theme, o) => ({ id: "s" + theme, kind, theme, anim: "pop", fx: "none", ...o }), ece = await T[0].evaluate((c) => localStorage.getItem("k26:me:" + c), code);
