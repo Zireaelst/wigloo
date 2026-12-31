@@ -1,12 +1,13 @@
 "use client";
 import { dil, t } from "@/lib/dil";
 import { ArrowCounterClockwise, Trash } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { uploadImage, useRoom, useTick } from "@/lib/client";
 import { IDEAS_EN } from "@/lib/en-icerik";
-import { GAMES, IDEAS as IDEAS_TR, SOUNDS, isDraw } from "@/lib/oyunlar";
+import { AMMO, GAMES, IDEAS as IDEAS_TR, HOLES, SECS, SOUNDS, isDraw, vurAt, vurPlan } from "@/lib/oyunlar";
 import type { Player, View } from "@/lib/types";
 import { Avatar, Emo } from "./bits";
+import { Cephane } from "./Firlat";
 const IDEAS = dil === "en" ? IDEAS_EN : IDEAS_TR;
 
 type Room = ReturnType<typeof useRoom>;
@@ -24,10 +25,12 @@ export function GameP(p: P) {
     const total = <p className="muted">{t("Toplam reytingin: {0} puan", view.scores[me.id] || 0)}</p>;
     if (g.kind === "zincir") return <div className="stack"><Card e="👀" t={t("Zincirler TV'de")} s={t("Kim bozdu, birlikte bulun. Emojiler serbest.")} />{total}</div>;
     if (g.kind === "bomba") return <div className="stack"><Card hot={won} e={won ? "💥" : "😮‍💨"} t={won ? t("Elinde patladı!") : t("Kurtuldun")} s={won ? t("Bu gece seni unutmayacağız.") : t("50 puan senin.")} />{total}</div>;
+    if (g.kind === "vur") { const n = g.counts?.[me.id] || 0; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : n ? "🎯" : "waddly-sus"} t={won ? t("En keskin nişancı sensin!") : n ? t("{0} sayı yaptın", n) : t("Waddly kaçtı!")} s={n ? t("{0} puan senin.", n * 10) : undefined} />{total}</div>; }
     if (g.kind === "kim") { const hit = view.me?.gvote && g.winners?.includes(view.me.gvote); return <div className="stack"><Card hot={Boolean(hit)} e={won ? "👑" : hit ? "🎯" : "🫵"} t={won ? t("Seni seçtiler") : hit ? t("Çoğunluğu bildin") : t("Sonuç TV'de")} s={hit ? t("100 puan senin.") : undefined} />{total}</div>; }
     return <div className="stack"><Card hot={won} e={won ? "🏆" : "👏"} t={won ? t("Kazandın!") : e?.votes ? t("{0} oy aldın", e.votes) : t("Sonuçlar TV'de")} s={e?.votes ? t("{0} puan senin.", e.votes * 100) : undefined} />{total}</div>;
   }
   if (g.kind === "bomba") return <Bomb {...p} />;
+  if (g.kind === "vur") return <Vur key={g.id} {...p} />;
   if (g.kind === "zincir") {
     if (!g.order?.includes(me.id)) return <Card e="👀" t={t("Bu tur izle")} s={t("Oyun sen gelmeden başladı. Bir sonrakine katılırsın.")} />;
     return isDraw(g.round) ? <Draw key={g.id + g.round} {...p} /> : <Chain key={g.id + g.round} {...p} />;
@@ -164,6 +167,34 @@ function Pick({ view, room }: P) {
       {g.kind === "kim" ? <div className="ballot">{view.players.map((p) => <button key={p.id} aria-pressed={mine === p.id} onClick={() => vote(p.id)}><Avatar p={p} /><span>{p.name}</span></button>)}</div>
         : <div className={g.kind === "ciz" ? "gallery" : "opts"}>{g.entries?.filter((e) => e.id !== view.me?.own).map((e, i) => <button key={e.id} aria-label={e.img ? t("{0}. çizim", i + 1) : undefined} aria-pressed={mine === e.id} onClick={() => vote(e.id)}>{e.img ? <img src={e.img} alt="" /> : e.text}</button>)}</div>}
       <p className="muted" role="status">{err || (mine ? t("Tamamdır. Süre bitene kadar değiştirebilirsin.") : g.kind === "kim" ? t("Bir isme dokun.") : t("Favorine dokun. Seninki listede yok."))}</p>
+    </section>
+  );
+}
+
+/** TV'deki altı deliğin aynısı; her çıkışta tek atış hakkı var */
+function Vur({ view, room }: P) {
+  const g = view.room.game!, plan = useMemo(() => vurPlan(g.id), [g.id]);
+  useTick(120);
+  const i = vurAt(plan, SECS.vur * 1000 - (g.endAt! - room.serverNow()));
+  const [ammo, setAmmo] = useState(AMMO[0].e), [son, setSon] = useState({ h: -1, hole: -1 }), [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(""), [n, setN] = useState(0);
+  const bos = i < 0 || i <= son.h;
+  const at = async (hole: number) => {
+    setBusy(true); setSon({ h: i, hole }); navigator.vibrate?.(20);
+    try {
+      const r = await room.act("gthrow", { game: g.id, hole, e: ammo });
+      if (!r.ok) return;
+      setSon({ h: r.h, hole }); setN(r.n);
+      setMsg(r.kim === "kupa" ? t("Kupalıyı vurdun, 3 sayı!") : r.kim === "waddly" ? t("Tam isabet!") : r.kim === "ayi" ? t("Eyvah, ayıyı vurdun!") : t("Iska!"));
+      if (r.pts > 0) navigator.vibrate?.([30, 40, 30]);
+    } catch (e: any) { setMsg(e.message); } finally { setBusy(false); }
+  };
+  return (
+    <section className="stack vur">
+      <Card t={t("{0} sayı", n)} s={t("{0} saniye", secs(view, room))} />
+      <div className="vur-p">{Array.from({ length: HOLES }, (_, h) => <button key={h} className={bos && son.hole === h ? "son" : ""} aria-label={t("{0}. delik", h + 1)} disabled={bos || busy} onClick={() => at(h)}>{bos && son.hole === h && <Emo e={ammo} />}</button>)}</div>
+      <p className="muted" role="status">{msg || t("TV'ye bak, Waddly'nin çıktığı deliğe dokun.")}</p>
+      <Cephane ammo={ammo} set={setAmmo} />
     </section>
   );
 }

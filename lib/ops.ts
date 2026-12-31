@@ -5,7 +5,7 @@ import { CHARS, COLORS, DEFAULT_CATEGORIES, EMOJIS, JURI_TITLES, STAMPS } from "
 import { sade } from "./dil";
 import { CATEGORIES_EN, IDEAS_EN, JURI_TITLES_EN, PROMPTS_EN } from "./en-icerik";
 import { ballots, canPlay, cardOf, findCat, hasCards, lineup, nominees, onPhone, waiting } from "./flow";
-import { AMMO, IDEAS, KINDS_G, PROMPTS, SECS, SOUNDS, isDraw, roundsFor, zSecs } from "./oyunlar";
+import { AMMO, HOLES, IDEAS, KINDS_G, PROMPTS, SECS, SOUNDS, VUR_PUAN, isDraw, roundsFor, vurAt, vurPlan, zSecs } from "./oyunlar";
 import { INTROS, SLIDE_SOUNDS } from "./sahne";
 import { SB_PUBLIC, SB_URL, store, useSupabase } from "./store";
 import type { Anim, Category, Deck, Fx, Game, GameKind, LiveData, Player, Result, RoomState, Slide, SlideKind, Ticker, View } from "./types";
@@ -173,6 +173,11 @@ async function advanceGame(code: string, room: RoomState, players: Player[], row
     const loser = rows["mg:bomb"]?.holder as string;
     g.winners = live.has(loser) ? [loser] : [];
     await finish(Object.fromEntries(on.filter((p) => p.id !== loser).map((p) => [p.id, 50])));
+  } else if (g.step === "play" && g.kind === "vur") {
+    const counts: Record<string, number> = {};
+    for (const p of on) { const n = rows["mg:vur:" + p.id]?.n; if (n) counts[p.id] = n; }
+    g.counts = counts; g.winners = top(counts);
+    await finish(Object.fromEntries(Object.entries(counts).map(([p, n]) => [p, n * 10])));
   } else if (g.step === "play" && g.kind === "kim") {
     const counts: Record<string, number> = {};
     for (const v of votes) if (live.has(v.t!)) counts[v.t!] = (counts[v.t!] || 0) + 1;
@@ -731,6 +736,22 @@ export async function runOp(code: string, token: string | null, body: any): Prom
       await s.set(code, "mg:bomb", { holder: body.to, from: p.id, passes: b.passes + 1 });
       await ping(code);
       return { ok: true };
+    }
+    case "gthrow": {
+      const p = needMe();
+      const g = room.phase === "game" ? room.game : undefined;
+      const now = Date.now(), hole = Number(body.hole);
+      if (!g || g.id !== body.game || g.kind !== "vur" || g.step !== "play" || now > g.endAt! + 400 || !AMMO.some((a) => a.e === body.e) || !(Number.isInteger(hole) && hole >= 0 && hole < HOLES)) return { ok: false };
+      const plan = vurPlan(g.id), ms = now - (g.endAt! - SECS.vur * 1000), key = "mg:vur:" + p.id;
+      const had = (rows[key] || { h: -1, n: 0 }) as { h: number; n: number };
+      // Her çıkışta tek atış; ağ gecikmesi yüzünden az önce inene de yarım saniye tanınır
+      const can = [vurAt(plan, ms - 500), vurAt(plan, ms)].filter((i) => i > had.h);
+      if (!can.length) return { ok: false };
+      const hit = can.find((i) => plan[i].hole === hole), h = hit ?? can[0];
+      const pts = hit === undefined ? 0 : VUR_PUAN[plan[hit].kim], n = Math.max(0, had.n + pts);
+      await s.set(code, key, { h, n });
+      await s.emit("fx:" + code, { type: "throw", by: p.name, e: body.e, x: ((hole % 3) + 0.5) / 3, y: (Math.floor(hole / 3) + 0.5) / 2, pid: p.id, h: hit, pts, n });
+      return { ok: true, h, pts, n, kim: hit === undefined ? undefined : plan[hit].kim };
     }
     case "taps": {
       const p = needMe();

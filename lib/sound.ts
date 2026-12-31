@@ -49,6 +49,7 @@ export const sfx = {
   pop: () => tone(420, 0, 0.12, "sine", 0.2, 880),
   whoosh: () => { noise(0, 0.35, 900, 0.25, 0.5); noise(0.05, 0.3, 2400, 0.12, 0.6); },
   splat: () => { noise(0, 0.13, 520, 0.55, 0.7); tone(210, 0, 0.12, "sine", 0.35, 70); },
+  ordek: () => { tone(620, 0, 0.09, "square", 0.12, 1150); tone(1050, 0.1, 0.13, "square", 0.1, 560); },
   ding: () => { tone(988, 0, 0.35, "triangle", 0.2); tone(1319, 0.09, 0.6, "triangle", 0.2); },
   // Haber jeneriği tadında açılış
   jingle: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, i * 0.13, 0.3, "sawtooth", 0.1)); [523, 659, 784, 1047].forEach((f) => tone(f, 0.55, 1.4, "sawtooth", 0.07)); noise(0.55, 0.7, 5200, 0.12, 0.4); },

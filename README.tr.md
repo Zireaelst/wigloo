@@ -10,7 +10,7 @@ Wigloo, bir oda dolusu arkadaş için açık kaynak bir parti oyunu. Herkes yıl
 2. Konuklar kareyi okutur. Uygulama indirmek ya da hesap açmak yok.
 3. Herkes PDF'ini yükler ya da slaytlarını telefonda veya bilgisayarda hazırlar.
 4. Sıradakini çark seçer. Salon tepki verir, domates fırlatır, puanlar.
-5. Aralarda beş oyun var: Laf Cambazı, Sanat Köşesi, Kim Yapar?, Bomba Kimde? ve Kulaktan Kulağa.
+5. Aralarda altı oyun var: Laf Cambazı, Sanat Köşesi, Kim Yapar?, Bomba Kimde?, Waddly'yi Vur ve Kulaktan Kulağa.
 6. Oylar verilir, zarflar açılır, kimse eve kupasız gitmez.
 
 En fazla 24 kişi, Türkçe ya da İngilizce. Şimdilik yılbaşı temalı, yeni temalara açığız.

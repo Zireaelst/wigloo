@@ -2,7 +2,7 @@ export type Phase =
   | "lobby" | "intro" | "wheel" | "guess" | "present" | "applause" | "score"
   | "voteIntro" | "vote" | "awardsIntro" | "award" | "finale" | "game";
 
-export type GameKind = "laf" | "ciz" | "kim" | "bomba" | "zincir";
+export type GameKind = "laf" | "ciz" | "kim" | "bomba" | "zincir" | "vur";
 /** Oylama sürerken `by` ve `about` istemciye gitmez */
 export interface GameEntry { id: string; text?: string; img?: string; by?: string; about?: string; votes?: number }
 export interface Game {

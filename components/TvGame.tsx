@@ -1,17 +1,19 @@
 "use client";
 import { t } from "@/lib/dil";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useRoom, useTick } from "@/lib/client";
 import { inGame } from "@/lib/flow";
-import { GAMES, isDraw } from "@/lib/oyunlar";
+import { GAMES, HOLES, SECS, isDraw, vurAt, vurPlan } from "@/lib/oyunlar";
 import { sfx } from "@/lib/sound";
 import type { Player, View } from "@/lib/types";
+import { Splats, type Hit } from "./Firlat";
 import { Avatar, Bulbs, Emo, listNames } from "./bits";
 
 type Room = ReturnType<typeof useRoom>;
 const css = (o: object) => o as CSSProperties;
 
-export function GameS({ view, room, party }: { view: View; room: Room; party: () => void }) {
+type Splat = RefObject<((e: Hit) => void) | null>;
+export function GameS({ view, room, party, splat }: { view: View; room: Room; party: () => void; splat: Splat }) {
   const g = view.room.game!;
   const act = room.act, rev = view.room.rev;
   const now = room.serverNow();
@@ -22,7 +24,7 @@ export function GameS({ view, room, party }: { view: View; room: Room; party: ()
   const all = crew.length > 0 && crew.every((p) => view.played.includes(p.id));
   const allAt = useRef(0);
   if (!all) allAt.current = 0; else if (!allAt.current) allAt.current = Date.now();
-  const due = g.boomAt ? now >= g.boomAt : Boolean(g.endAt) && (now > g.endAt! + (g.step === "play" && g.kind !== "kim" ? 3500 : 600) || (all && Date.now() - allAt.current > 1500));
+  const due = g.boomAt ? now >= g.boomAt : Boolean(g.endAt) && (now > g.endAt! + (g.step === "play" && g.kind !== "kim" && g.kind !== "vur" ? 3500 : 600) || (all && Date.now() - allAt.current > 1500));
   const sent = useRef(0);
   useEffect(() => {
     if (!due || Date.now() - sent.current < 2000) return;
@@ -43,7 +45,8 @@ export function GameS({ view, room, party }: { view: View; room: Room; party: ()
     <div className="g-intro"><span className="g-art"><Emo e={GAMES[g.kind].emoji} /></span><div><small>{t("Reklam arası")}</small><h1>{GAMES[g.kind].name}</h1><p>{GAMES[g.kind].rule}</p></div></div>
   );
   if (g.kind === "bomba") return <Bomb view={view} room={room} />;
-  if (g.kind === "kim") return <Who view={view} left={g.endAt ? g.endAt - now : 0} />;
+  if (g.kind === "vur" && g.step === "play") return <Vur key={g.id} view={view} room={room} splat={splat} />;
+  if (g.kind === "kim" || g.kind === "vur") return <Who view={view} left={g.endAt ? g.endAt - now : 0} />;
   if (g.kind === "zincir" && g.step === "reveal") return <Chain key={g.show} view={view} party={party} />;
   if (g.kind === "zincir") return (
     <div className="g-play"><Emo e={isDraw(g.round) ? "🎨" : g.round ? "🔍" : "📝"} /><p>{t("{0}. tur / {1}", g.round! + 1, g.rounds)}</p><h1>{isDraw(g.round) ? t("Sana gelen cümleyi çiz") : g.round ? t("Sana gelen çizim ne anlatıyor?") : t("Çizilecek bir cümle yaz")}</h1><Secs left={g.endAt! - now} /><Done view={view} text={t("gönderdi")} /></div>
@@ -109,12 +112,45 @@ function Who({ view, left }: { view: View; left: number }) {
   const rows = Object.entries(g.counts || {}).map(([id, n]) => ({ p: view.players.find((x) => x.id === id), n })).filter((r) => r.p).sort((a, b) => b.n - a.n);
   const wins = rows.filter((r) => g.winners?.includes(r.p!.id)).map((r) => r.p as Player);
   const max = Math.max(1, ...rows.map((r) => r.n));
+  if (!rows.length && g.kind === "vur") return <div className="title"><h1><span>{t("Waddly kaçtı!")}</span></h1><p>{t("Kimse isabet ettiremedi.")}</p></div>;
   if (!rows.length) return <div className="title"><h1><span>{t("Kimse kimseyi satmadı")}</span></h1><p>{t("Bu grupta dostluk var.")}</p></div>;
   return (
     <div className="g-who">
       <div className={"win-a n" + Math.min(3, wins.length)}>{wins.map((p) => <Avatar key={p.id} p={p} />)}</div>
-      <div><p>{g.prompt}</p><h1 className={wins.length > 1 ? "multi" : ""}>{listNames(wins.map((p) => p.name))}</h1>
+      <div><p>{g.kind === "vur" ? t("En keskin nişancı") : g.prompt}</p><h1 className={wins.length > 1 ? "multi" : ""}>{listNames(wins.map((p) => p.name))}</h1>
         <ul>{rows.slice(0, 6).map((r) => <li key={r.p!.id} style={css({ "--c": r.p!.color, "--v": r.n / max })}><Avatar p={r.p} /><span className="lane"><i /></span><b>{r.n}</b></li>)}</ul></div>
+    </div>
+  );
+}
+
+/** Delikler, içinden çıkanlar ve atılanlar. Kim nerede, plandan okunur; isabeti sunucu söyler. */
+function Vur({ view, room, splat }: { view: View; room: Room; splat: Splat }) {
+  const g = view.room.game!, plan = useMemo(() => vurPlan(g.id), [g.id]);
+  useTick(80);
+  const left = g.endAt! - room.serverNow(), i = vurAt(plan, SECS.vur * 1000 - left), c = plan[i];
+  const [hits, setHits] = useState<number[]>([]), [skor, setSkor] = useState<Record<string, number>>({});
+  const at = useRef<((e: Hit) => void) | null>(null);
+  useEffect(() => {
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    splat.current = (e) => {
+      // Aynı deliğe atılanlar üst üste binmesin
+      at.current?.({ ...e, x: e.x + (Math.random() - 0.5) * 0.12, y: e.y + (Math.random() - 0.5) * 0.14 });
+      const t = setTimeout(() => { timers.delete(t); if (e.h !== undefined) setHits((x) => [...x, e.h!]); if (e.pid) setSkor((x) => ({ ...x, [e.pid!]: e.n || 0 })); }, 430);
+      timers.add(t);
+    };
+    return () => { splat.current = null; timers.forEach(clearTimeout); };
+  }, [splat]);
+  useEffect(() => { if (i >= 0) sfx.pop(); }, [i]);
+  const vuruldu = hits.includes(i);
+  const list = Object.entries(skor).map(([id, n]) => ({ p: view.players.find((x) => x.id === id), n })).filter((x) => x.p).sort((a, b) => b.n - a.n).slice(0, 8);
+  return (
+    <div className="g-vur">
+      <header><h1>{g.prompt}</h1><Secs left={left} /></header>
+      <div className="vur-b">
+        {Array.from({ length: HOLES }, (_, h) => <div key={h} className="vur-h">{c?.hole === h && <span key={i} className={vuruldu ? "vuruldu" : ""}><Emo e={c.kim === "ayi" ? (vuruldu ? "ayi-sok" : "ayi-el") : vuruldu ? "waddly-sok" : c.kim === "kupa" ? "waddly-kupa" : "waddly-el"} /></span>}</div>)}
+        <Splats hit={at} />
+      </div>
+      <footer className="vur-s">{list.length ? list.map(({ p, n }) => <span key={p!.id}><Avatar p={p} />{p!.name}<b>{n}</b></span>) : <span>{t("Telefonundan aynı deliğe dokun")}</span>}</footer>
     </div>
   );
 }

@@ -20,7 +20,7 @@ import { katil, pencereler, yayinKur } from "./pencere.mjs";
   ok("oynayan herkese 50 puan", O.every((p) => v.scores[p] === 50) && !v.scores[gec.id]);
   for (let k = 0; k < 3; k++) await nx(); ok("dört zincir de açıldı", (await vw()).room.game.chains.length === 4); await nx(); ok("oyun bitince lobiye", (await vw()).room.phase === "lobby");
   await op(host, { op: "game", kind: "zincir" }); for (let k = 0; k < 6; k++) await nx(); v = await vw(); ok("kimse oynamazsa çökmez", v.room.game.step === "reveal" && v.room.game.total === 0); await nx(); ok("boş oyundan çıkılır", (await vw()).room.phase === "lobby");
-  const at = (t, o) => op(t, { op: "throw", e: "🍅", x: .5, y: .5, ...o }); ok("sunum yokken fırlatılmaz", !(await at(B[1])).ok);
+  const at = (t, o) => op(t, { op: "throw", e: "f-domates", x: .5, y: .5, ...o }); ok("sunum yokken fırlatılmaz", !(await at(B[1])).ok);
   await op(host, { op: "stage", player: bots[0].id }); ok("izleyen fırlatır; sunan, girişsiz ve uydurma emoji fırlatamaz", (await at(B[1])).ok && !(await at(B[0])).ok && (await at(null)).s === 401 && !(await at(B[1], { e: "🚀" })).ok);
   ok("kapatmayı yalnızca yönetici yapar", (await op(B[1], { op: "throwing", on: false })).s === 403); await op(host, { op: "throwing", on: false }); ok("kapalıyken fırlatılmaz", !(await at(B[1])).ok);
 }

@@ -14,7 +14,7 @@ Waddly is exactly the penguin in `public/k/penguen.webp`. Always attach that pic
 
 ## Wanted
 
-The home page and the cast show Waddly with sunglasses and a jacket, and the Plot Twist award still shows an older turtle character.
+Done so far: home page (1), cast (2), six poses (4, `public/k/waddly-*.webp`) and things to throw (6, `public/k/f-*.webp`, splats `public/k/s-*.webp`). The Plot Twist award (3) still shows an older turtle character.
 
 ### 1. Home page, `public/k/ana.webp` (16:9)
 

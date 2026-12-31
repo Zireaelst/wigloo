@@ -1,5 +1,6 @@
 // Reklam arası oyunlarının kuralları
-import { bitti, oda, ok } from "./ortak.mjs";
+import { SECS, vurPlan } from "./vur-plan.mjs";
+import { bekle, bitti, oda, ok } from "./ortak.mjs";
 const { code, host, bots, B, op, vw, nx } = await oda(8, 2);
 ok("yetkisiz oyun açamaz", (await op(B[0], { op: "game", kind: "laf" })).s === 403);
 await op(host, { op: "game", kind: "laf" }); let v = await vw(); ok("laf açıldı, {ad} doldu", v.room.phase === "game" && !v.room.game.prompt.includes("{ad}"));
@@ -24,6 +25,12 @@ const h = bots.find((b) => b.id === v.bomb.holder), o = bots.find((b) => b.id !=
 ok("bombası olmayan atamaz", !(await op(o.token, { op: "gpass", game: g.id, to: z.id })).ok); await op(h.token, { op: "gpass", game: g.id, to: o.id });
 ok("geri atılamaz", (await op(o.token, { op: "gpass", game: g.id, to: h.id })).s === 400); await op(o.token, { op: "gpass", game: g.id, to: z.id }); await nx(); v = await vw();
 ok("elinde patlayan bulundu", v.room.game.winners[0] === z.id && v.bomb.passes === 2);
+await nx(); await op(host, { op: "game", kind: "vur" }); await nx(); g = (await vw()).room.game; const plan = vurPlan(g.id), bas = g.endAt - SECS.vur * 1000; const at = (i, h, e = "f-ordek") => op(B[i], { op: "gthrow", game: g.id, hole: h, e });
+ok("vur: planda art arda aynı delik yok, süreyi doldurur", plan.every((c, i) => !i || (c.hole !== plan[i - 1].hole && c.at === plan[i - 1].at + plan[i - 1].d)) && plan.at(-1).at + plan.at(-1).d === SECS.vur * 1000);
+ok("vur: Waddly çıkmadan atılmaz", !(await at(0, plan[0].hole)).ok); await bekle(bas + plan[0].at + 600 - (await vw()).now);
+const a1 = await at(0, plan[0].hole), a2 = await at(0, plan[0].hole), a3 = await at(1, (plan[0].hole + 1) % 6);
+ok("vur: isabet sayılır, ikinci atış ve ıska sayılmaz", a1.pts === 1 && !a2.ok && a3.ok && a3.pts === 0, JSON.stringify([a1, a2, a3])); ok("vur: uydurma mermi ve delik reddedilir", !(await at(2, 9)).ok && !(await at(2, 0, "x")).ok);
+const once = (await vw()).scores[bots[0].id]; await nx(); v = await vw(); ok("vur: kazanan ve puan", v.room.game.winners.join() === bots[0].id && v.scores[bots[0].id] === once + 10 && !(await at(3, plan[0].hole)).ok);
 await nx(); await op(host, { op: "stage", player: bots[1].id }); ok("sunum ortasında oyun açılamaz", (await op(host, { op: "game", kind: "kim" })).s === 409);
 await op(host, { op: "jump", to: "awardsIntro" }); await nx(); const seen = []; for (let i = 0; i < 40; i++) { v = await vw(); if (v.room.phase !== "award") break; seen.push(v.room.award.id); if (v.room.award.step === "duel") break; await nx(); }
 ok("reyting ödülü verildi", v.room.phase === "finale" && v.room.results.reyting?.winners.length === 1);

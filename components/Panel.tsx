@@ -3,7 +3,7 @@ import { t } from "@/lib/dil";
 import { useState } from "react";
 import type { useRoom } from "@/lib/client";
 import { canPlay } from "@/lib/flow";
-import { GAMES, KINDS_G } from "@/lib/oyunlar";
+import { GAMES, KINDS_G, KONUSUZ } from "@/lib/oyunlar";
 import type { Category, GameKind, View } from "@/lib/types";
 import { Avatar, Emo } from "./bits";
 
@@ -47,9 +47,9 @@ export function Panel({ first, view, room, close, say, shut: canShut }: P & { sh
       </>}
       {tab === "game" && <>
         <div className="g-cards">{KINDS_G.map((k) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}><Emo e={GAMES[k].emoji} /><b>{GAMES[k].name}</b><span>{GAMES[k].short}</span></button>)}</div>
-        {kind !== "zincir" && <label className="field"><span>{t("Kendi konun (istersen)")}</span><input maxLength={110} value={own} onChange={(e) => setOwn(e.target.value)} placeholder={({ laf: t("Mert'in otobiyografisinin adı ne olurdu?"), ciz: t("Halı sahada gol kaçırırken"), kim: t("Kim ilk çocuğuna bizim adımızı verir?"), bomba: t("Grubun gittiği bir mekân söyle") })[kind]} /></label>}
+        {!KONUSUZ.includes(kind) && <label className="field"><span>{t("Kendi konun (istersen)")}</span><input maxLength={110} value={own} onChange={(e) => setOwn(e.target.value)} placeholder={({ laf: t("Mert'in otobiyografisinin adı ne olurdu?"), ciz: t("Halı sahada gol kaçırırken"), kim: t("Kim ilk çocuğuna bizim adımızı verir?"), bomba: t("Grubun gittiği bir mekân söyle") } as Partial<Record<GameKind, string>>)[kind]} /></label>}
         {!canPlay(view.room) && <p>{t("Oyunu sunum ve oylama bitince başlatabilirsin.")}</p>}
-        <button className="btn" disabled={!canPlay(view.room)} onClick={() => run("game", { kind, prompt: kind === "zincir" ? "" : own }, true)}>{t("{0} oyununu aç", GAMES[kind].name)}</button>
+        <button className="btn" disabled={!canPlay(view.room)} onClick={() => run("game", { kind, prompt: KONUSUZ.includes(kind) ? "" : own }, true)}>{t("{0} oyununu aç", GAMES[kind].name)}</button>
         {rank.length > 0 && <ul className="g-rank">{rank.map((p) => <li key={p.id}><Avatar p={p} />{p.name}<b>{view.scores[p.id]}</b></li>)}</ul>}
       </>}
       {tab === "cats" && <>

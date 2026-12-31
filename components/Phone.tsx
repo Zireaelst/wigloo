@@ -200,17 +200,17 @@ function Live({ view, me, room, code, token }: { view: View; me: Player; room: R
   useTick(300, r.phase === "wheel");
 
   switch (r.phase) {
-    case "intro": return <Big e="noel-goster" t={t("Yayın başlıyor")} s={t("Gözler TV'ye.")} />;
+    case "intro": return <Big e="waddly-el" t={t("Yayın başlıyor")} s={t("Gözler TV'ye.")} />;
     case "wheel":
       if (r.inOrder && !r.wheel) return <Big e="👏" t={t("Sunumlar bitti")} s={t("Sırada oylama var.")} />;
-      if (!r.wheel) return <Big e="cay-davul" t={t("Çark dönmek üzere")} s={t("Sıradaki sunucu sen olabilirsin.")} />;
-      if (spinning) return <Big e="cay-davul" t={t("Çark dönüyor…")} s={t("Nefesini tut.")} />;
+      if (!r.wheel) return <Big e="waddly-davul" t={t("Çark dönmek üzere")} s={t("Sıradaki sunucu sen olabilirsin.")} />;
+      if (spinning) return <Big e="waddly-davul" t={t("Çark dönüyor…")} s={t("Nefesini tut.")} />;
       return mine ? <Big hot e="kedi-el" t={t("Sahne senin!")} s={t("Telefonun kumandan olacak. TV'nin önüne geç.")} /> : <Big e="👏" t={t("Sırada {0}", presenter?.name)} s={t("Emojiler hazır olsun.")} />;
     case "guess": return <Guess view={view} mine={mine} room={room} presenter={presenter} />;
     case "present": return mine
       ? <Clicker view={view} room={room} code={code} token={token} />
       : <div className="stack">{r.live ? <LiveCard key={r.live.id} view={view} room={room} /> : <Big t={presenter?.name || ""} s={t("Sahnede. Tepkini TV'ye yolla.")} />}{!r.noThrow && <Firlat room={room} />}<EmojiPad room={room} /><SoundPad room={room} /><News room={room} /></div>;
-    case "applause": return <div className="stack"><Big e={mine ? "ayi-kupa" : "👏"} t={mine ? t("Efsaneydin!") : t("Alkışlar {0} için", presenter?.name || "")} s={mine ? t("Derin nefes. Artık izleyicisin.") : t("Biraz gürültü yap.")} /><EmojiPad room={room} /><SoundPad room={room} /></div>;
+    case "applause": return <div className="stack"><Big e={mine ? "waddly-kupa" : "👏"} t={mine ? t("Efsaneydin!") : t("Alkışlar {0} için", presenter?.name || "")} s={mine ? t("Derin nefes. Artık izleyicisin.") : t("Biraz gürültü yap.")} /><EmojiPad room={room} /><SoundPad room={room} /></div>;
     case "score": return <Score key={r.presenterId} view={view} mine={mine} room={room} presenter={presenter} />;
     case "voteIntro": return <Big e="🗳️" t={t("Oylama başlıyor")} s={t("Oylar gizli. Kime verdiğini kimse görmez.")} />;
     case "vote": return <Vote view={view} me={me} room={room} />;
@@ -221,7 +221,7 @@ function Live({ view, me, room, code, token }: { view: View; me: Player; room: R
       const win = r.award?.step === "reveal" && r.results[r.award.id];
       const won = win && win.winners.includes(me.id);
       return <div className="stack">
-        {won ? <Big hot e="noel-kupa" t={t("Kazandın!")} s={win.titles?.[me.id] || cat?.title || ""} /> : <Big cat={cat} t={cat?.title || ""} s={win ? t("Kazanan TV'de.") : t("Zarf açılıyor…")} />}
+        {won ? <Big hot e="waddly-kupa" t={t("Kazandın!")} s={win.titles?.[me.id] || cat?.title || ""} /> : <Big cat={cat} t={cat?.title || ""} s={win ? t("Kazanan TV'de.") : t("Zarf açılıyor…")} />}
         <EmojiPad room={room} /><SoundPad room={room} />
       </div>;
     }

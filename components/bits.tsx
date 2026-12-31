@@ -10,7 +10,7 @@ const K: Record<string, string> = {
   "😂": "gulme", "👏": "alkis", "😱": "sok", "🔥": "ates", "💀": "kurukafa", "😭": "aglama", "❤️": "kalp", "🤡": "palyaco",
   "🐢": "kaplumbaga", "🎅": "noel-sus", "🐱": "kedi-sus", "🍵": "cay-sus", "🐻": "ayi-sus",
   "🦊": "tilki", "🐼": "panda", "🐯": "kaplan", "🐸": "kurbaga", "🦄": "unicorn", "🦉": "baykus", "🐨": "koala", "🦁": "aslan", "🐵": "maymun", "🐷": "domuz", "🐔": "tavuk", "🐧": "penguen",
-  "🥳": "ayi-kupa", "🏆": "i-kupa", "🗳️": "i-sandik", "🎮": "i-oyun", "✅": "i-tamam", "📝": "i-kalem", "📸": "i-kamera", "📄": "i-yukle", "🔊": "i-ses", "⭐": "yildiz", "✉️": "zarf", "💣": "bomba", "💥": "patlama",
+  "🥳": "waddly-kupa", "🏠": "i-ev", "🏆": "i-kupa", "🗳️": "i-sandik", "🎮": "i-oyun", "✅": "i-tamam", "📝": "i-kalem", "📸": "i-kamera", "📄": "i-yukle", "🔊": "i-ses", "⭐": "yildiz", "✉️": "zarf", "💣": "bomba", "💥": "patlama",
 };
 export const emojiSrc = (e: string) => K[e] || /^[a-z]/.test(e) ? `/k/${K[e] || e}.webp` : "/e/" + [...e].map((c) => c.codePointAt(0)!.toString(16).padStart(4, "0")).filter((c) => c !== "fe0f").join("-") + ".webp";
 

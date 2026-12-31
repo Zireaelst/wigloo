@@ -4,10 +4,14 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import type { useRoom } from "@/lib/client";
 import { AMMO } from "@/lib/oyunlar";
 import { sfx } from "@/lib/sound";
-import { Emo } from "./bits";
+import { Emo, emojiSrc } from "./bits";
 
-export type Hit = { e: string; x: number; y: number; by: string };
+export type Hit = { e: string; x: number; y: number; by: string; pid?: string; h?: number; pts?: number; n?: number };
 type Shot = Hit & { id: number; r: number };
+
+export const Cephane = ({ ammo, set }: { ammo: string; set: (e: string) => void }) => (
+  <div className="throw-a">{AMMO.map((a) => <button key={a.e} aria-label={a.name} aria-pressed={ammo === a.e} onClick={() => set(a.e)}><Emo e={a.e} /></button>)}</div>
+);
 
 /** Telefon: mermiyi seç, küçük ekranda nişan al; TV'de aynı yere isabet eder */
 export function Firlat({ room }: { room: ReturnType<typeof useRoom> }) {
@@ -16,7 +20,7 @@ export function Firlat({ room }: { room: ReturnType<typeof useRoom> }) {
   const last = useRef(0), seq = useRef(0);
   return (
     <section className="throw" aria-label={t("Ekrana fırlat")}>
-      <div className="throw-a">{AMMO.map((a) => <button key={a.e} aria-label={a.name} aria-pressed={ammo === a.e} onClick={() => setAmmo(a.e)}><Emo e={a.e} /></button>)}</div>
+      <Cephane ammo={ammo} set={setAmmo} />
       <div className="throw-t" role="button" tabIndex={0} aria-label={t("TV'ye fırlat")} onPointerDown={(ev) => {
         // Parmak yağmuru TV'yi kapatmasın
         if (Date.now() - last.current < 350) return;
@@ -42,17 +46,17 @@ export function Splats({ hit }: { hit: RefObject<((e: Hit) => void) | null> }) {
     hit.current = (e) => {
       const id = ++seq.current;
       setShots((s) => [...s.slice(-23), { ...e, id, r: Math.random() * 60 - 30 }]);
-      later(() => { if (Date.now() - heard.current > 120) { heard.current = Date.now(); sfx.splat(); } }, 430);
+      later(() => { if (Date.now() - heard.current > 120) { heard.current = Date.now(); if (e.e === "f-ordek") sfx.ordek(); else sfx.splat(); } }, 430);
       later(() => setShots((s) => s.filter((x) => x.id !== id)), 4200);
     };
     return () => { hit.current = null; timers.forEach(clearTimeout); };
   }, [hit]);
   return (
     <div className="beam splats" aria-hidden>{shots.map((s) => {
-      const c = AMMO.find((a) => a.e === s.e)?.c;
-      return <span key={s.id} className={c ? "wet" : "dry"} style={{ left: s.x * 100 + "%", top: s.y * 100 + "%", "--r": s.r + "deg", "--dx": (0.5 - s.x) * 60 + "vw", "--c": c || "transparent" } as CSSProperties}>
-        {c && <svg viewBox="0 0 100 116"><path d="M40 66h9v38a4.500 4.500 0 0 1-9 0zM62 64h7v26a3.500 3.500 0 0 1-7 0z" /><path d="M50 14c7 0 8 12 16 12s15-9 20-2-5 13-4 20 13 9 11 17-14 3-20 8-2 16-10 18-9-10-15-10-10 14-18 11 0-14-6-19-17-1-18-9 12-9 12-16-10-14-4-20 13 4 20 1 9-11 16-11z" /><circle cx="14" cy="24" r="4" /><circle cx="90" cy="82" r="5" /><circle cx="22" cy="88" r="3" /></svg>}
-        <Emo e={s.e} /><small>{s.by}</small></span>;
+      const leke = AMMO.find((a) => a.e === s.e)?.s;
+      return <span key={s.id} className={leke ? "wet" : "dry"} style={{ left: s.x * 100 + "%", top: s.y * 100 + "%", "--r": s.r + "deg", "--dx": (0.5 - s.x) * 60 + "vw" } as CSSProperties}>
+        {leke && <img className="leke" src={emojiSrc(leke)} alt="" />}
+        <Emo e={s.e} /><small>{s.by}{s.pts ? <b> {s.pts > 0 ? "+" : ""}{s.pts}</b> : null}</small></span>;
     })}</div>
   );
 }

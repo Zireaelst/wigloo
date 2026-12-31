@@ -6,6 +6,7 @@ export const GAMES: Record<GameKind, { name: string; emoji: string; rule: string
   ciz: { name: t("Sanat Köşesi"), emoji: "kedi-goster", rule: t("Telefonuna gizlice bir arkadaşın düşer. Onu çiz, en iyi eser oylansın."), short: t("Birbirinizi çizin, sergi açılsın") },
   kim: { name: t("Kim Yapar?"), emoji: "noel-goster", rule: t("En çok kime yakışır? Çoğunluğu tutturan puanı kapar."), short: t("Aranızda en olası kişiyi seçin") },
   bomba: { name: t("Bomba Kimde?"), emoji: "ayi-sok", rule: t("Bomba sendeyse konuya uygun bir şey söyle, sonra telefonundan birine at."), short: t("Cevabı bağır, bombayı at") },
+  vur: { name: t("Waddly'yi Vur"), emoji: "waddly-sok", rule: t("Waddly TV'de hangi delikten çıkarsa telefonundan oraya at. Kupalı Waddly 3 sayılır, ayıyı vuran 1 kaybeder."), short: t("Deliğinden çıkınca yapıştır") },
   zincir: { name: t("Kulaktan Kulağa"), emoji: "maymun", rule: t("Bir cümle yaz, yanındaki çizsin, sonraki çizime bakıp ne olduğunu yazsın. Sonunda ne çıktığını TV'de görürsünüz."), short: t("Yaz, çiz, tahmin et, zincir kopsun") },
 };
 /** Kulaktan Kulağa: çift turlarda yazılır, tek turlarda çizilir. Tek sayıda tur, zincir cümleyle bitsin diye. */
@@ -18,10 +19,11 @@ export const IDEAS = [
   "Sınavda ağlayan süper kahraman", "Kardan adamla tatil yapan deve", "Diş fırçasıyla savaşan şövalye", "Pizza dağıtan ejderha",
   "Yoldayım yazıp yatakta yatan ayı", "Lahmacundan yapılmış araba", "Düğünde altın kaçıran martı", "Terlik fırlatan anne",
 ];
-/** Sunumda ekrana fırlatılanlar; renk, bıraktığı lekenin rengi */
-export const AMMO = [
-  { e: "🍅", name: t("Domates"), c: "#e0301e" }, { e: "🌹", name: t("Gül"), c: "" }, { e: "🥚", name: t("Yumurta"), c: "#ffcf3a" }, { e: "❄️", name: t("Kartopu"), c: "#eaf7ff" }, { e: "🩴", name: t("Terlik"), c: "" }, { e: "💋", name: t("Öpücük"), c: "" },
-] as const;
+/** Ekrana fırlatılanlar; e ve s public/k içindeki çizimler, s çarpınca bıraktığı leke (yoksa kayıp düşer) */
+export const AMMO: { e: string; name: string; s?: string }[] = [
+  { e: "f-domates", name: t("Domates"), s: "s-domates" }, { e: "f-yumurta", name: t("Yumurta"), s: "s-yumurta" }, { e: "f-kartopu", name: t("Kartopu"), s: "s-kartopu" }, { e: "bomba", name: t("Bomba"), s: "patlama" }, { e: "f-gul", name: t("Gül") },
+  { e: "f-terlik", name: t("Terlik") }, { e: "f-balik", name: t("Balık") }, { e: "f-muz", name: t("Muz kabuğu") }, { e: "f-ordek", name: t("Lastik ördek") }, { e: "f-opucuk", name: t("Öpücük") },
+];
 export const KINDS_G = Object.keys(GAMES) as GameKind[];
 
 /** {ad}: o an stüdyodaki rastgele biri. İsme ek getirmeyen cümleler yaz. */
@@ -60,9 +62,30 @@ export const PROMPTS: Record<GameKind, string[]> = {
     "Anne lafı söyle", "Bir 90'lar çocuk klasiği söyle", "Grup sohbetinde en çok geçen lafı söyle", "Bir Türk filmi repliği söyle",
     "Uçağa alınmayacak bir şey söyle",
   ],
+  vur: ["Waddly nerede?"],
   zincir: ["Yaz, çiz, tahmin et"],
 };
-export const SECS = { laf: 60, ciz: 80, kim: 25, vote: 35 };
+export const SECS = { laf: 60, ciz: 80, kim: 25, vote: 35, vur: 40 };
+/** Waddly'yi Vur: deliklerin sırası oyunun kimliğinden çıkar; TV, telefon ve sunucu aynı planı görür */
+export type Cikis = { at: number; d: number; hole: number; kim: "waddly" | "kupa" | "ayi" };
+export const HOLES = 6;
+export const VUR_PUAN = { waddly: 1, kupa: 3, ayi: -1 } as const;
+export function vurPlan(id: string): Cikis[] {
+  let s = parseInt(id, 16) || 1;
+  const r = () => { s = (s + 0x6d2b79f5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const out: Cikis[] = [];
+  for (let at = 1200; at < SECS.vur * 1000 - 900;) {
+    const i = out.length, d = Math.min(Math.max(1500, 2600 - i * 70), SECS.vur * 1000 - at), z = r();
+    // Aynı delikten art arda çıkmaz
+    const hole = i ? (out[i - 1].hole + 1 + Math.floor(r() * (HOLES - 1))) % HOLES : Math.floor(r() * HOLES);
+    out.push({ at, d, hole, kim: i && z < 0.2 ? "ayi" : i && z < 0.36 ? "kupa" : "waddly" });
+    at += d;
+  }
+  return out;
+}
+export const vurAt = (plan: Cikis[], ms: number) => plan.findIndex((c) => ms >= c.at && ms < c.at + c.d);
+/** Kendi konusu yazılamayan oyunlar */
+export const KONUSUZ: GameKind[] = ["zincir", "vur"];
 export const SOUNDS = [
   { id: "davul", emoji: "ayi-davul", name: t("Ba dum tss") },
   { id: "trombon", emoji: "cay-sok", name: t("Hüsran") },

@@ -55,5 +55,6 @@ export const PROMPTS_EN: Record<GameKind, string[]> = {
     "Say something every mom says", "Name something from the 90s", "Say what our group chat says the most", "Quote a movie",
     "Name something you can't take on a plane",
   ],
+  vur: ["Where's Waddly?"],
   zincir: ["Write, draw, guess"],
 };

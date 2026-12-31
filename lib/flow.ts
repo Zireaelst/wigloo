@@ -90,6 +90,6 @@ export function lateOnes(v: View): Player[] | null {
   if (room.phase === "score" && !cardOf(room)) return rest.filter((p) => !v.scored.includes(p.id));
   if (room.phase === "vote") return players.filter((p) => !v.voted.includes(p.id));
   const g = room.phase === "game" ? room.game : undefined;
-  if (g && g.kind !== "bomba" && (g.step === "play" || g.step === "vote")) return inGame(g, players).filter((p) => !v.played.includes(p.id));
+  if (g && g.kind !== "bomba" && g.kind !== "vur" && (g.step === "play" || g.step === "vote")) return inGame(g, players).filter((p) => !v.played.includes(p.id));
   return null;
 }

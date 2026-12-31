@@ -15,7 +15,7 @@ Wigloo is an open source party game for a room full of friends. Everyone present
 2. Guests scan the QR code. No app and no account needed.
 3. Everyone uploads a PDF or builds slides on their phone or computer.
 4. The wheel picks who's next. The room reacts, throws tomatoes and gives scores.
-5. Five games fill the breaks: Fill the Gap, Art Corner, Most Likely To, Who's Got the Bomb? and Broken Picture.
+5. Six games fill the breaks: Fill the Gap, Art Corner, Most Likely To, Who's Got the Bomb?, Whack-a-Waddly and Broken Picture.
 6. The room votes, the envelopes open, and everyone goes home with a trophy.
 
 Up to 24 players, in English or Turkish. The current theme is New Year's, and more themes are welcome.

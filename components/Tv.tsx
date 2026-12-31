@@ -41,7 +41,7 @@ export function Tv({ code }: { code: string }) {
   if (mini) return token ? <Studio code={code} token={token} mini /> : null;
   if (!token) return <Login code={code} done={setToken} />;
   if (!on) return (
-    <main className="tv gate"><Backdrop mood="mavi" /><Curtain at="side" /><Props list={["noel-el", "kedi-goster", "ayi-davul", "cay-el", "⭐", "⭐"]} /><Logo />
+    <main className="tv gate"><Backdrop mood="mavi" /><Curtain at="side" /><Props list={["waddly-el", "kedi-goster", "ayi-davul", "cay-el", "⭐", "⭐"]} /><Logo />
       <button className="tv-btn hot" autoFocus onClick={() => { unlock(); sfx.jingle(); document.documentElement.requestFullscreen?.().catch(() => {}); setOn(true); }}>{t("Stüdyoyu aç")}</button>
       <p>{t("Bu ekranı televizyona yansıt. Sesi de açmayı unutma.")}</p>
     </main>
@@ -159,7 +159,7 @@ function Studio({ code, token, mini }: { code: string; token: string; mini?: boo
         {phase === "vote" && <Vote view={view} />}
         {phase === "awardsIntro" && <Title t={t("Ve şimdi ödül töreni")} s={t("Zarflar mühürlü, jüri tarafsız, kupalar parlak.")} drum />}
         {phase === "award" && <Award view={view} room={room} taps={taps} />}
-        {phase === "game" && view.room.game && <GameS view={view} room={room} party={party} />}
+        {phase === "game" && view.room.game && <GameS view={view} room={room} party={party} splat={splat} />}
         {phase === "finale" && <Finale view={view} />}
       </div>
       {phase !== "score" && <div className="floats" aria-hidden>{floats.map((f) => <i key={f.id} style={{ left: phase === "present" ? `${f.x < 50 ? f.x * 0.12 : 89 + (f.x - 50) * 0.13}%` : `${f.x}%`, "--s": f.s, animationDelay: f.d + "s" } as CSSProperties}><Emo e={f.e} /></i>)}</div>}
@@ -210,7 +210,7 @@ function Midnight() {
 /* ---------- Sahneler ---------- */
 function Title({ t, s, drum }: { t: string; s?: string; drum?: boolean }) {
   useEffect(() => { if (!drum) { sfx.jingle(); return; } const stop = sfx.drumroll(); const x = setTimeout(stop, 2200); return () => { clearTimeout(x); stop(); }; }, [drum]);
-  return <div className="title"><Props list={drum ? ["noel-kupa", "✉️", "ayi-davul", "kedi-kupa", "⭐", "⭐"] : ["🗳️", "kedi-sus", "cay-sus", "🗳️", "⭐", "⭐"]} /><h1>{t.split(" ").map((w, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{w} </span>)}</h1>{s && <p>{s}</p>}</div>;
+  return <div className="title"><Props list={drum ? ["waddly-kupa", "✉️", "ayi-davul", "kedi-kupa", "⭐", "⭐"] : ["🗳️", "kedi-sus", "cay-sus", "🗳️", "⭐", "⭐"]} /><h1>{t.split(" ").map((w, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{w} </span>)}</h1>{s && <p>{s}</p>}</div>;
 }
 
 function Lobby({ view }: { view: View }) {
@@ -254,7 +254,7 @@ function Intro({ view }: { view: View }) {
     return () => clearTimeout(t);
   }, [i, n]);
   const p = view.players[i];
-  if (i < 0) return <div className="title pre"><Props list={["noel-el", "cay-goster", "kedi-el", "ayi-goster", "⭐", "⭐"]} /><p>{t("{0} iftiharla sunar", MARKA.tam)}</p><h1><span>{view.room.title}</span></h1></div>;
+  if (i < 0) return <div className="title pre"><Props list={["waddly-goster", "cay-goster", "kedi-el", "ayi-goster", "⭐", "⭐"]} /><p>{t("{0} iftiharla sunar", MARKA.tam)}</p><h1><span>{view.room.title}</span></h1></div>;
   if (p) return <div className={"roll r" + (i % 2)} key={p.id} style={{ "--c": p.color } as CSSProperties}><Avatar p={p} /><div><h1>{p.name}</h1><p>{p.nick || t("Sürpriz konuk")}</p></div></div>;
   return <div className="title"><h1><span>{t("Yayındayız")}</span></h1><div className="row-a">{view.players.map((q, k) => <Avatar key={q.id} p={q} style={{ "--i": k } as CSSProperties} />)}</div></div>;
 }

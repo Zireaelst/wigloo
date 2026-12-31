@@ -1,5 +1,6 @@
-// Dört mini oyun, düğmelere basarak. Süreler ve patlama kendiliğinden işler; kimse "ileri" demez.
+// Beş mini oyun, düğmelere basarak. Süreler ve patlama kendiliğinden işler; kimse "ileri" demez.
 import { KISILER, bekle, bitti, ok } from "./ortak.mjs";
+import { SECS, VUR_PUAN, vurPlan } from "./vur-plan.mjs";
 import { katil, pencereler, yayinKur } from "./pencere.mjs";
 const W = await pencereler(), { cek, tasma } = W, { masa, tv, code, oku } = await yayinKur(W);
 const T = await Promise.all(KISILER.map((k) => W.telefon(k[0])));
@@ -40,6 +41,22 @@ try {
   for (let k = 0; k < 6; k++) { v = await oku(); if (v.room.game?.step !== "play") break; const p = T[KISILER.findIndex((x) => x[0] === v.players.find((q) => q.id === v.bomb.holder).name)]; await p.getByText("Bomba sende!").waitFor(); if (k === 1) { await bekle(1300); await cek(tv, "oyun-bomba"); await cek(p, "telefon-bomba"); await tasma(p, "telefon bomba"); } await p.locator(".ballot button").nth(k % 5).tap(); atis++; const eski = v.bomb.passes; for (let j = 0; j < 30 && (await oku()).bomb?.passes === eski; j++) await bekle(100); await bekle(400); }
   ok("bomba elden ele gezdi", atis === 6 && (await oku()).bomb.passes === 6); v = await adim("reveal", 50000); ok(`bomba kendiliğinden patladı (${Math.round((Date.now() - t0) / 1000)} sn)`, v.room.game.winners.length === 1); await bekle(1200); await cek(tv, "oyun-bomba-patladi");
   await ileri(); ok("lobiye dönüldü", (await oku()).room.phase === "lobby" || (await bekle(600), (await oku()).room.phase === "lobby"));
+
+  await ac("Waddly'yi Vur"); await cek(tv, "oyun-vur-tanitim"); await ileri(); v = await adim("play"); const g = v.room.game, plan = vurPlan(g.id), bas = g.endAt - SECS.vur * 1000 - (v.now - Date.now());
+  // Ece hep doğru deliğe, Mert hep yanlışa, Elif ayıya da vurur
+  let beklenen = 0, elif = 0;
+  for (const [i, c] of plan.entries()) {
+    if (i > 13) break;
+    await bekle(Math.max(0, bas + c.at + 650 - Date.now()));
+    const vur = (p, h) => p.getByLabel(`${h + 1}. delik`).tap({ timeout: 1200 });
+    const is = [vur(T[1], (c.hole + 1) % 6)];
+    if (c.kim !== "ayi") { is.push(vur(T[0], c.hole)); beklenen += VUR_PUAN[c.kim]; }
+    is.push(vur(T[2], c.hole)); elif = Math.max(0, elif + VUR_PUAN[c.kim]); await Promise.all(is);
+    if (i === 3) { await bekle(500); await Promise.all([cek(tv, "oyun-vur"), cek(T[0], "telefon-vur")]); await tasma(T[0], "telefon vur"); await tasma(tv, "tv vur"); }
+  }
+  v = await adim("reveal", 30000); const kim = (ad) => v.players.find((p) => p.name === ad).id;
+  ok("vur: süre bitince kapandı, sayılar tuttu", v.room.game.counts[kim("Ece")] === beklenen && (v.room.game.counts[kim("Elif")] || 0) === elif && !v.room.game.counts[kim("Mert")], JSON.stringify([v.room.game.counts, beklenen, elif]));
+  await bekle(1500); await cek(tv, "oyun-vur-sonuc"); await cek(T[0], "telefon-vur-sonuc"); await ileri(); await bekle(600);
   await masa.getByRole("button", { name: "Oyunlar" }).click(); await bekle(300); ok("puan tablosu masada", (await masa.locator(".g-rank li").count()) >= 5);
 } catch (e) { ok("oyunlar yarıda kaldı", false, e.message.slice(0, 900)); }
 // İki kişiyle açma denemesinin reddi beklenen tek hata
