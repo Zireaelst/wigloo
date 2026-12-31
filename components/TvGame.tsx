@@ -3,7 +3,7 @@ import { t } from "@/lib/dil";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useRoom, useTick } from "@/lib/client";
 import { inGame } from "@/lib/flow";
-import { GAMES, HOLES, SECS, isDraw, vurAt, vurPlan } from "@/lib/oyunlar";
+import { DON_YOL, GAMES, HOLES, SECS, donPlan, isDraw, vurAt, vurPlan } from "@/lib/oyunlar";
 import { sfx } from "@/lib/sound";
 import type { Player, View } from "@/lib/types";
 import { Splats, type Hit } from "./Firlat";
@@ -13,7 +13,7 @@ type Room = ReturnType<typeof useRoom>;
 const css = (o: object) => o as CSSProperties;
 
 type Splat = RefObject<((e: Hit) => void) | null>;
-export function GameS({ view, room, party, splat }: { view: View; room: Room; party: () => void; splat: Splat }) {
+export function GameS({ view, room, party, splat, taps }: { view: View; room: Room; party: () => void; splat: Splat; taps: Record<string, number> }) {
   const g = view.room.game!;
   const act = room.act, rev = view.room.rev;
   const now = room.serverNow();
@@ -24,10 +24,12 @@ export function GameS({ view, room, party, splat }: { view: View; room: Room; pa
   const all = crew.length > 0 && crew.every((p) => view.played.includes(p.id));
   const allAt = useRef(0);
   if (!all) allAt.current = 0; else if (!allAt.current) allAt.current = Date.now();
-  const due = g.boomAt ? now >= g.boomAt : Boolean(g.endAt) && (now > g.endAt! + (g.step === "play" && g.kind !== "kim" && g.kind !== "vur" ? 3500 : 600) || (all && Date.now() - allAt.current > 1500));
+  const due = g.boomAt ? now >= g.boomAt : Boolean(g.endAt) && (now > g.endAt! + (g.step === "play" && ["laf", "ciz", "zincir", "yalan"].includes(g.kind) ? 3500 : 600) || (all && Date.now() - allAt.current > 1500));
+  // Yarışta ilk üç belli olunca beklemeye gerek yok
+  const bitti = g.kind === "don" && g.step === "play" && crew.length > 0 && crew.filter((p) => taps[g.id + p.id] >= DON_YOL).length >= Math.min(3, crew.length);
   const sent = useRef(0);
   useEffect(() => {
-    if (!due || Date.now() - sent.current < 2000) return;
+    if (!(due || bitti) || Date.now() - sent.current < 2000) return;
     sent.current = Date.now();
     act("next", { rev }).catch(() => {});
   });
@@ -46,13 +48,16 @@ export function GameS({ view, room, party, splat }: { view: View; room: Room; pa
   );
   if (g.kind === "bomba") return <Bomb view={view} room={room} />;
   if (g.kind === "vur" && g.step === "play") return <Vur key={g.id} view={view} room={room} splat={splat} />;
-  if (g.kind === "kim" || g.kind === "vur") return <Who view={view} left={g.endAt ? g.endAt - now : 0} />;
+  if (g.kind === "don" && g.step === "play") return <Don key={g.id} view={view} room={room} taps={taps} />;
+  if (g.kind === "casus" && g.step === "reveal") return <Spy view={view} />;
+  if (g.kind === "casus") return <Clues view={view} left={g.endAt! - now} />;
+  if (g.kind === "kim" || g.kind === "vur" || g.kind === "don") return <Who view={view} left={g.endAt ? g.endAt - now : 0} />;
   if (g.kind === "zincir" && g.step === "reveal") return <Chain key={g.show} view={view} party={party} />;
   if (g.kind === "zincir") return (
     <div className="g-play"><Emo e={isDraw(g.round) ? "🎨" : g.round ? "🔍" : "📝"} /><p>{t("{0}. tur / {1}", g.round! + 1, g.rounds)}</p><h1>{isDraw(g.round) ? t("Sana gelen cümleyi çiz") : g.round ? t("Sana gelen çizim ne anlatıyor?") : t("Çizilecek bir cümle yaz")}</h1><Secs left={g.endAt! - now} /><Done view={view} text={t("gönderdi")} /></div>
   );
   if (g.step === "play") return (
-    <div className="g-play"><Emo e={GAMES[g.kind].emoji} /><p>{g.kind === "ciz" ? t("Telefonundaki arkadaşını çiz") : t("Telefonundan tamamla")}</p><h1>{g.prompt}</h1><Secs left={g.endAt! - now} /><Done view={view} text={t("gönderdi")} /></div>
+    <div className="g-play"><Emo e={GAMES[g.kind].emoji} /><p>{g.kind === "ciz" ? t("Telefonundaki arkadaşını çiz") : g.kind === "yalan" ? t("Telefonundan inandırıcı bir palavra uydur") : t("Telefonundan tamamla")}</p><h1>{g.prompt}</h1><Secs left={g.endAt! - now} /><Done view={view} text={t("gönderdi")} /></div>
   );
   return <Show view={view} left={g.endAt ? g.endAt - now : 0} />;
 }
@@ -94,12 +99,12 @@ function Show({ view, left }: { view: View; left: number }) {
   if (!list.length) return <div className="title"><h1><span>{t("Kimseden ses yok")}</span></h1><p>{t("Reklam arası erken bitti.")}</p></div>;
   const cols = g.kind === "ciz" ? (list.length > 10 ? 6 : list.length > 8 ? 5 : list.length > 4 ? 4 : list.length) : list.length > 8 ? 3 : 2;
   return (
-    <div className={`g-show k-${g.kind}${list.length > 8 ? " many" : ""}`}>
+    <div className={`g-show k-${g.kind === "yalan" ? "laf" : g.kind}${list.length > 8 ? " many" : ""}`}>
       <header><h1>{g.prompt}</h1>{!open && <Secs left={left} />}</header>
       <ul style={css({ "--n": cols })}>{list.map((e, i) => (
-        <li key={e.id} className={open && e.votes && g.winners?.includes(e.by!) ? "best" : ""} style={css({ "--i": i })}>
+        <li key={e.id} className={open && (g.kind === "yalan" ? e.real : e.votes && g.winners?.includes(e.by!)) ? "best" : ""} style={css({ "--i": i })}>
           {e.img ? <img src={e.img} alt="" /> : <q>{e.text}</q>}
-          {open && <div><Avatar p={who(e.by)} /><span>{who(e.by)?.name}{e.about && <small>{t(" çizdi: ")}{who(e.about)?.name}</small>}</span><b>{t("{0} oy", e.votes || 0)}</b></div>}
+          {open && <div>{e.real ? <Emo e="i-tamam" /> : <Avatar p={who(e.by)} />}<span>{e.real ? t("Gerçek cevap") : who(e.by)?.name}{e.about && <small>{t(" çizdi: ")}{who(e.about)?.name}</small>}</span><b>{t("{0} oy", e.votes || 0)}</b></div>}
         </li>))}</ul>
       {!open && <Done view={view} text={t("oy verdi")} />}
     </div>
@@ -113,14 +118,50 @@ function Who({ view, left }: { view: View; left: number }) {
   const wins = rows.filter((r) => g.winners?.includes(r.p!.id)).map((r) => r.p as Player);
   const max = Math.max(1, ...rows.map((r) => r.n));
   if (!rows.length && g.kind === "vur") return <div className="title"><h1><span>{t("Waddly kaçtı!")}</span></h1><p>{t("Kimse isabet ettiremedi.")}</p></div>;
+  if (!rows.length && g.kind === "don") return <div className="title"><h1><span>{t("Kimse koşmadı")}</span></h1><p>{t("Waddly boşuna çaldı.")}</p></div>;
   if (!rows.length) return <div className="title"><h1><span>{t("Kimse kimseyi satmadı")}</span></h1><p>{t("Bu grupta dostluk var.")}</p></div>;
   return (
     <div className="g-who">
       <div className={"win-a n" + Math.min(3, wins.length)}>{wins.map((p) => <Avatar key={p.id} p={p} />)}</div>
-      <div><p>{g.kind === "vur" ? t("En keskin nişancı") : g.prompt}</p><h1 className={wins.length > 1 ? "multi" : ""}>{listNames(wins.map((p) => p.name))}</h1>
+      <div><p>{g.kind === "vur" ? t("En keskin nişancı") : g.kind === "don" ? t("Yarışı kazanan") : g.prompt}</p><h1 className={wins.length > 1 ? "multi" : ""}>{listNames(wins.map((p) => p.name))}</h1>
         <ul>{rows.slice(0, 6).map((r) => <li key={r.p!.id} style={css({ "--c": r.p!.color, "--v": r.n / max })}><Avatar p={r.p} /><span className="lane"><i /></span><b>{r.n}</b></li>)}</ul></div>
     </div>
   );
+}
+
+/** Kıpırdama!: herkes kendi şeridinde Waddly'ye koşar */
+function Don({ view, room, taps }: { view: View; room: Room; taps: Record<string, number> }) {
+  const g = view.room.game!, plan = useMemo(() => donPlan(g.id), [g.id]);
+  useTick(80);
+  const left = g.endAt! - room.serverNow(), i = vurAt(plan, SECS.don * 1000 - left), bak = Boolean(plan[i]?.bak);
+  useEffect(() => {
+    if (i < 0) return;
+    if (bak) { sfx.whoosh(); return; }
+    const t = setInterval(() => sfx.tick(), 210);
+    return () => clearInterval(t);
+  }, [i, bak]);
+  const crew = inGame(g, view.players);
+  return (
+    <div className={"g-don" + (bak ? " bak" : "")}>
+      <header><h1>{i < 0 ? t("Hazır ol") : bak ? t("KIPIRDAMA!") : t("KOŞ!")}</h1><Secs left={left} /></header>
+      <ul style={css({ "--n": Math.max(4, crew.length) })}>{crew.map((p) => { const n = taps[g.id + p.id] || 0, x = Date.now() - (taps[g.id + p.id + "!"] || 0) < 1600; return (
+        <li key={p.id} className={x ? "yandi" : ""} style={css({ "--c": p.color, "--v": n / DON_YOL })}><i /><span><Avatar p={p} /><b>{x ? t("Yakalandı!") : p.name}</b></span></li>); })}</ul>
+      <Emo key={bak ? "b" : "d"} e={bak ? "o-kim" : "waddly-davul"} />
+    </div>
+  );
+}
+
+/** Casus Kim?: önce ipucu sırası, sonra oylama */
+function Clues({ view, left }: { view: View; left: number }) {
+  const g = view.room.game!, vote = g.step === "vote";
+  return (
+    <div className="g-play g-casus"><p>{vote ? t("Telefonundan casusu seç") : t("Sırayla tek kelimelik ipucu verin, kelimeyi söylemeyin")}</p><h1>{vote ? t("Casus kim?") : g.prompt}</h1><Secs left={left} />
+      {vote ? <Done view={view} text={t("oy verdi")} /> : <ol>{g.order!.map((id) => view.players.find((p) => p.id === id)).filter(Boolean).map((p, i) => <li key={p!.id}><Avatar p={p} /><b>{i + 1}. {p!.name}</b></li>)}</ol>}</div>
+  );
+}
+function Spy({ view }: { view: View }) {
+  const g = view.room.game!, spy = view.players.find((p) => p.id === g.spy), kacti = Boolean(g.winners?.includes(g.spy!));
+  return <div className="g-boom g-spy"><span className="g-art">{spy ? <Avatar p={spy} /> : <Emo e="kedi-sus" />}</span><h1>{!spy ? t("Casus stüdyoyu terk etti") : kacti ? t("{0} casustu ve kaçtı!", spy.name) : t("{0} casustu, yakalandı!", spy.name)}</h1><p>{t("Gizli kelime: {0}", g.secret)}. {kacti ? t("200 puan casusun.") : t("Onu bilen herkese 100 puan.")}</p></div>;
 }
 
 /** Delikler, içinden çıkanlar ve atılanlar. Kim nerede, plandan okunur; isabeti sunucu söyler. */

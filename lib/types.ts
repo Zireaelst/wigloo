@@ -2,9 +2,9 @@ export type Phase =
   | "lobby" | "intro" | "wheel" | "guess" | "present" | "applause" | "score"
   | "voteIntro" | "vote" | "awardsIntro" | "award" | "finale" | "game";
 
-export type GameKind = "laf" | "ciz" | "kim" | "bomba" | "zincir" | "vur";
+export type GameKind = "laf" | "ciz" | "kim" | "bomba" | "zincir" | "vur" | "yalan" | "casus" | "don";
 /** Oylama sürerken `by` ve `about` istemciye gitmez */
-export interface GameEntry { id: string; text?: string; img?: string; by?: string; about?: string; votes?: number }
+export interface GameEntry { id: string; text?: string; img?: string; by?: string; about?: string; votes?: number; /** Palavra: gerçek cevap; oylama bitince gider */ real?: boolean }
 export interface Game {
   id: string;
   kind: GameKind;
@@ -27,6 +27,9 @@ export interface Game {
   /** zincir sayısı; içerikleri yalnızca açıldıkça gider */
   total?: number;
   chains?: GameEntry[][];
+  /** Palavra'nın gerçek cevabı ya da Casus Kim?'in gizli kelimesi; sonuç açılınca gider */
+  secret?: string;
+  spy?: string;
   /** kazanan(lar); bombada patlayan kişi */
   winners?: string[];
 }
@@ -165,7 +168,7 @@ export interface View {
   /** sahnedeki sunuma puan verenler */
   scored: string[];
   taps: Record<string, number>;
-  me: { id: string; vote?: string; guess?: number; score?: { n: number; s?: string }; sent?: boolean; task?: { text?: string; img?: string }; gvote?: string; own?: string; about?: string; live?: { a?: number; w?: string[] } } | null;
+  me: { id: string; vote?: string; guess?: number; score?: { n: number; s?: string }; sent?: boolean; task?: { text?: string; img?: string; spy?: boolean }; gvote?: string; own?: string; about?: string; live?: { a?: number; w?: string[] } } | null;
   live?: LiveData;
   /** reklam arası oyununda işini bitirenler */
   played: string[];
@@ -184,4 +187,5 @@ export type FxEvent =
   | { type: "throw"; by: string; e: string; x: number; y: number }
   | { type: "laser"; x: number; y: number; t: number }
   | { type: "sound"; id: string; by: string }
-  | { type: "taps"; id: string; n: number };
+  | { type: "taps"; id: string; n: number }
+  | { type: "step"; id: string; g: string; n: number; x: boolean };

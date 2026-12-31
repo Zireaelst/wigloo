@@ -59,7 +59,7 @@ export function nextLabel(v: View): string {
       if (room.award?.step === "duel") return t("Kazananı açıkla");
       return t("Devam");
     case "finale": return t("Gece bitti");
-    case "game": if (room.game?.kind === "zincir" && room.game.step === "reveal" && room.game.show! < room.game.total! - 1) return t("Sonraki zincir"); return ({ intro: t("Oyunu başlat"), play: room.game?.kind === "bomba" ? t("Şimdi patlat") : t("Süreyi bitir"), vote: t("Oylamayı bitir"), reveal: t("Yayına dön") } as const)[room.game!.step];
+    case "game": if (room.game?.kind === "zincir" && room.game.step === "reveal" && room.game.show! < room.game.total! - 1) return t("Sonraki zincir"); return ({ intro: t("Oyunu başlat"), play: room.game?.kind === "casus" ? t("Oylamaya geç") : room.game?.kind === "bomba" ? t("Şimdi patlat") : t("Süreyi bitir"), vote: t("Oylamayı bitir"), reveal: t("Yayına dön") } as const)[room.game!.step];
   }
 }
 
@@ -90,6 +90,6 @@ export function lateOnes(v: View): Player[] | null {
   if (room.phase === "score" && !cardOf(room)) return rest.filter((p) => !v.scored.includes(p.id));
   if (room.phase === "vote") return players.filter((p) => !v.voted.includes(p.id));
   const g = room.phase === "game" ? room.game : undefined;
-  if (g && g.kind !== "bomba" && g.kind !== "vur" && (g.step === "play" || g.step === "vote")) return inGame(g, players).filter((p) => !v.played.includes(p.id));
+  if (g && g.kind !== "bomba" && g.kind !== "vur" && g.kind !== "don" && !(g.kind === "casus" && g.step === "play") && (g.step === "play" || g.step === "vote")) return inGame(g, players).filter((p) => !v.played.includes(p.id));
   return null;
 }

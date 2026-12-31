@@ -4,7 +4,7 @@ import { ArrowCounterClockwise, Trash } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { uploadImage, useRoom, useTick } from "@/lib/client";
 import { IDEAS_EN } from "@/lib/en-icerik";
-import { AMMO, GAMES, IDEAS as IDEAS_TR, HOLES, SECS, SOUNDS, isDraw, vurAt, vurPlan } from "@/lib/oyunlar";
+import { AMMO, DON_GERI, DON_PAY, DON_YOL, donPlan, GAMES, IDEAS as IDEAS_TR, HOLES, SECS, SOUNDS, isDraw, vurAt, vurPlan } from "@/lib/oyunlar";
 import type { Player, View } from "@/lib/types";
 import { Avatar, Emo } from "./bits";
 import { Cephane } from "./Firlat";
@@ -25,18 +25,26 @@ export function GameP(p: P) {
     const total = <p className="muted">{t("Toplam reytingin: {0} puan", view.scores[me.id] || 0)}</p>;
     if (g.kind === "zincir") return <div className="stack"><Card e="👀" t={t("Zincirler TV'de")} s={t("Kim bozdu, birlikte bulun. Emojiler serbest.")} />{total}</div>;
     if (g.kind === "bomba") return <div className="stack"><Card hot={won} e={won ? "💥" : "😮‍💨"} t={won ? t("Elinde patladı!") : t("Kurtuldun")} s={won ? t("Bu gece seni unutmayacağız.") : t("50 puan senin.")} />{total}</div>;
+    if (g.kind === "don") { const n = g.counts?.[me.id] || 0; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : "waddly-davul"} t={won ? t("Kazandın!") : n ? t("İlk üçe girdin!") : t("Yarış bitti")} s={n ? t("{0} puan senin.", n) : undefined} />{total}</div>; }
+    if (g.kind === "casus") { const spy = g.spy === me.id; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : "kedi-sus"} t={spy ? (won ? t("Kaçmayı başardın!") : t("Yakalandın!")) : won ? t("Casusu bildin!") : t("Casusu kaçırdın")} s={won ? t("{0} puan senin.", spy ? 200 : 100) : t("Gizli kelime: {0}", g.secret)} />{total}</div>; }
+    if (g.kind === "yalan") { const n = g.counts?.[me.id] || 0, bildi = Boolean(view.me?.gvote) && g.entries?.find((x) => x.real)?.id === view.me?.gvote; return <div className="stack"><Card hot={won} e={bildi ? "🎯" : "waddly-sus"} t={bildi ? t("Gerçeği buldun!") : view.me?.gvote ? t("Palavraya kandın") : t("Sonuçlar TV'de")} s={(e?.votes ? t("{0} kişiyi kandırdın.", e.votes) + " " : "") + (n ? t("{0} puan senin.", n) : "") || undefined} />{total}</div>; }
     if (g.kind === "vur") { const n = g.counts?.[me.id] || 0; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : n ? "🎯" : "waddly-sus"} t={won ? t("En keskin nişancı sensin!") : n ? t("{0} sayı yaptın", n) : t("Waddly kaçtı!")} s={n ? t("{0} puan senin.", n * 10) : undefined} />{total}</div>; }
     if (g.kind === "kim") { const hit = view.me?.gvote && g.winners?.includes(view.me.gvote); return <div className="stack"><Card hot={Boolean(hit)} e={won ? "👑" : hit ? "🎯" : "🫵"} t={won ? t("Seni seçtiler") : hit ? t("Çoğunluğu bildin") : t("Sonuç TV'de")} s={hit ? t("100 puan senin.") : undefined} />{total}</div>; }
     return <div className="stack"><Card hot={won} e={won ? "🏆" : "👏"} t={won ? t("Kazandın!") : e?.votes ? t("{0} oy aldın", e.votes) : t("Sonuçlar TV'de")} s={e?.votes ? t("{0} puan senin.", e.votes * 100) : undefined} />{total}</div>;
   }
   if (g.kind === "bomba") return <Bomb {...p} />;
   if (g.kind === "vur") return <Vur key={g.id} {...p} />;
+  if (g.kind === "don") return <Don key={g.id} {...p} />;
+  if (g.kind === "casus") {
+    if (!g.order?.includes(me.id)) return <Card e="👀" t={t("Bu tur izle")} s={t("Oyun sen gelmeden başladı. Bir sonrakine katılırsın.")} />;
+    return g.step === "vote" ? <Pick key={g.id} {...p} /> : <Word key={g.id} {...p} />;
+  }
   if (g.kind === "zincir") {
     if (!g.order?.includes(me.id)) return <Card e="👀" t={t("Bu tur izle")} s={t("Oyun sen gelmeden başladı. Bir sonrakine katılırsın.")} />;
     return isDraw(g.round) ? <Draw key={g.id + g.round} {...p} /> : <Chain key={g.id + g.round} {...p} />;
   }
   if (g.kind === "kim" || g.step === "vote") return <Pick key={g.id} {...p} />;
-  return g.kind === "laf" ? <Write key={g.id} {...p} /> : <Draw key={g.id} {...p} />;
+  return g.kind === "laf" || g.kind === "yalan" ? <Write key={g.id} {...p} /> : <Draw key={g.id} {...p} />;
 }
 
 const secs = (view: View, room: Room) => Math.max(0, Math.ceil(((view.room.game?.endAt || 0) - room.serverNow()) / 1000));
@@ -63,7 +71,7 @@ function Write({ view, room }: P) {
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); send(); }}>
       <Card t={g.prompt} s={t("{0} saniye", s)} />
-      <label className="field"><span>{t("Cevabın")}</span><textarea autoFocus rows={3} maxLength={90} value={text} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} /></label>
+      <label className="field"><span>{g.kind === "yalan" ? t("Palavran") : t("Cevabın")}</span><textarea autoFocus rows={3} maxLength={90} value={text} onChange={(e) => setText(e.target.value.replace(/\n/g, " "))} /></label>
       <small className="muted">{t("{0} harf kaldı. Süre bitince yazdığın kadarı gider.", 90 - text.length)}</small>
       {err && <p className="err" role="alert">{err}</p>}
       <button className="btn big" disabled={!text.trim()}>{t("Gönder")}</button>
@@ -155,7 +163,7 @@ function Draw({ view, room, code, token }: P) {
   );
 }
 
-function Pick({ view, room }: P) {
+function Pick({ view, me, room }: P) {
   const g = view.room.game!;
   useTick(500);
   const [pick, setPick] = useState<{ step: string; id: string } | null>(null), [err, setErr] = useState("");
@@ -163,10 +171,57 @@ function Pick({ view, room }: P) {
   const vote = (id: string) => { setPick({ step: g.step, id }); setErr(""); navigator.vibrate?.(15); room.act("gvote", { game: g.id, target: id }).catch((e) => { setPick(null); setErr(e.message); }); };
   return (
     <section className="stack">
-      <Card t={g.prompt} s={t("{0} saniye", secs(view, room))} />
-      {g.kind === "kim" ? <div className="ballot">{view.players.map((p) => <button key={p.id} aria-pressed={mine === p.id} onClick={() => vote(p.id)}><Avatar p={p} /><span>{p.name}</span></button>)}</div>
+      <Card t={g.kind === "casus" ? t("Casus kim?") : g.kind === "yalan" ? g.prompt + " " + t("Hangisi gerçek?") : g.prompt} s={t("{0} saniye", secs(view, room))} />
+      {g.kind === "kim" || g.kind === "casus" ? <div className="ballot">{view.players.filter((p) => g.kind === "kim" || (p.id !== me.id && g.order!.includes(p.id))).map((p) => <button key={p.id} aria-pressed={mine === p.id} onClick={() => vote(p.id)}><Avatar p={p} /><span>{p.name}</span></button>)}</div>
         : <div className={g.kind === "ciz" ? "gallery" : "opts"}>{g.entries?.filter((e) => e.id !== view.me?.own).map((e, i) => <button key={e.id} aria-label={e.img ? t("{0}. çizim", i + 1) : undefined} aria-pressed={mine === e.id} onClick={() => vote(e.id)}>{e.img ? <img src={e.img} alt="" /> : e.text}</button>)}</div>}
-      <p className="muted" role="status">{err || (mine ? t("Tamamdır. Süre bitene kadar değiştirebilirsin.") : g.kind === "kim" ? t("Bir isme dokun.") : t("Favorine dokun. Seninki listede yok."))}</p>
+      <p className="muted" role="status">{err || (mine ? t("Tamamdır. Süre bitene kadar değiştirebilirsin.") : g.kind === "kim" || g.kind === "casus" ? t("Bir isme dokun.") : g.kind === "yalan" ? t("Gerçek cevaba dokun. Seninki listede yok.") : t("Favorine dokun. Seninki listede yok."))}</p>
+    </section>
+  );
+}
+
+/** Gizli kelime yalnızca basılı tutarken görünür; yanındaki bakmasın */
+function Word({ view, room }: P) {
+  const g = view.room.game!, task = view.me?.task, [ac, setAc] = useState(false);
+  useTick(500);
+  const kapa = () => setAc(false);
+  return (
+    <section className="stack kelime">
+      <button className={ac && task?.spy ? "casus" : ""} onPointerDown={() => setAc(true)} onPointerUp={kapa} onPointerLeave={kapa} onPointerCancel={kapa} onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") setAc(true); }} onKeyUp={kapa} onBlur={kapa} onContextMenu={(e) => e.preventDefault()}>
+        {ac ? <><small>{task?.spy ? t("Kelimeyi bilmiyorsun, belli etme") : g.prompt}</small><b>{task?.spy ? t("Casus sensin!") : task?.text}</b></> : <><Emo e="i-kilit" /><b>{t("Basılı tut, gör")}</b><small>{t("Yanındaki bakmasın")}</small></>}
+      </button>
+      <p className="muted">{t("Sıran gelince tek kelimelik bir ipucu söyle. Oylamaya {0} saniye.", secs(view, room))}</p>
+    </section>
+  );
+}
+
+/** Davul çalarken her dokunuş bir adım; Waddly bakarken dokunan geri kayar */
+function Don({ view, room }: P) {
+  const g = view.room.game!, plan = useMemo(() => donPlan(g.id), [g.id]);
+  useTick(60);
+  const n = useRef(0), x = useRef(false), yandi = useRef(-1), [, ciz] = useState(0), act = room.act;
+  const simdi = () => { const ms = SECS.don * 1000 - (g.endAt! - room.serverNow()), i = vurAt(plan, ms); return { ms, i, bak: Boolean(plan[i]?.bak) }; };
+  const { i, bak } = simdi(), bitti = n.current >= DON_YOL;
+  useEffect(() => {
+    let sent = 0;
+    const yolla = () => { if (n.current === sent && !x.current) return; const y = x.current; sent = n.current; x.current = false; act("gstep", { game: g.id, n: sent, x: y }).catch(() => {}); };
+    const t = setInterval(yolla, 600);
+    return () => { clearInterval(t); yolla(); };
+  }, [act, g.id]);
+  const bas = () => {
+    // Ekran geç yenilense de dokunma anına bakılır
+    const { ms, i, bak } = simdi();
+    if (i < 0 || bitti || yandi.current === i) return;
+    if (!bak) { n.current++; navigator.vibrate?.(6); }
+    else if (ms - plan[i].at > DON_PAY) { yandi.current = i; x.current = true; n.current = Math.max(0, n.current - DON_GERI); navigator.vibrate?.([120, 60, 120]); }
+    ciz((k) => k + 1);
+  };
+  const donuk = yandi.current === i && i >= 0;
+  return (
+    <section className={"duel-p don-p" + (bak ? " bak" : "")}>
+      <h1>{bitti ? t("Vardın!") : i < 0 ? t("Hazır ol") : donuk ? t("Yakalandın!") : bak ? t("KIPIRDAMA!") : t("KOŞ!")}</h1>
+      <button disabled={i < 0 || bitti} aria-label={t("Koş")} onPointerDown={bas}><Emo e={bitti ? "waddly-kupa" : bak ? "o-kim" : "waddly-davul"} /></button>
+      <progress max={DON_YOL} value={n.current} />
+      <p>{donuk ? t("{0} adım geri kaydın.", DON_GERI) : t("{0} / {1} adım", n.current, DON_YOL)}</p>
     </section>
   );
 }

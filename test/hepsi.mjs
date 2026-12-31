@@ -5,5 +5,5 @@ const kos = (ad) => new Promise((bit) => { let y = ""; const p = spawn(process.e
 const a = await Promise.all(["sunum-kurallari", "oyun-kurallari", "karne-kurallari", "dil", "gece"].map(kos));
 const h = await kos("hesap");
 const b1 = await Promise.all(["toren", "oyunlar", "sira"].map(kos));
-const b2 = await Promise.all(["pilot", "guvenlik", "ingilizce"].map(kos));
+const b2 = await Promise.all(["pilot", "guvenlik", "ingilizce", "yeni-oyunlar"].map(kos));
 process.exit([...a, h, ...b1, ...b2].some(Boolean) ? 1 : 0);

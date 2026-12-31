@@ -5,7 +5,7 @@ import { CHARS, COLORS, DEFAULT_CATEGORIES, EMOJIS, JURI_TITLES, STAMPS } from "
 import { sade } from "./dil";
 import { CATEGORIES_EN, IDEAS_EN, JURI_TITLES_EN, PROMPTS_EN } from "./en-icerik";
 import { ballots, canPlay, cardOf, findCat, hasCards, lineup, nominees, onPhone, waiting } from "./flow";
-import { AMMO, HOLES, IDEAS, KINDS_G, PROMPTS, SECS, SOUNDS, VUR_PUAN, isDraw, roundsFor, vurAt, vurPlan, zSecs } from "./oyunlar";
+import { AMMO, DERECE, DON_YOL, HOLES, IDEAS, KINDS_G, PROMPTS, SECS, SOUNDS, VUR_PUAN, isDraw, roundsFor, vurAt, vurPlan, zSecs } from "./oyunlar";
 import { INTROS, SLIDE_SOUNDS } from "./sahne";
 import { SB_PUBLIC, SB_URL, store, useSupabase } from "./store";
 import type { Anim, Category, Deck, Fx, Game, GameKind, LiveData, Player, Result, RoomState, Slide, SlideKind, Ticker, View } from "./types";
@@ -98,12 +98,13 @@ const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
 
 /** Oyunun telefonlara giden hali: imzalar, kimin kimi çizdiği ve patlama anı gizli */
 function gameView(g: Game, isHost: boolean): Game {
-  const { about: _a, boomAt, chains, ...pub } = g;
+  const { about: _a, boomAt, chains, secret, spy, ...pub } = g;
   return {
     ...pub,
     ...(isHost ? { boomAt } : {}),
+    ...(g.step === "reveal" ? { secret, spy } : {}),
     ...(chains ? { chains: chains.slice(0, g.show! + 1) } : {}),
-    entries: g.step === "reveal" ? g.entries : g.entries?.map(({ by: _b, about: _c, ...e }) => e),
+    entries: g.step === "reveal" ? g.entries : g.entries?.map(({ by: _b, about: _c, real: _r, ...e }) => e),
   };
 }
 
@@ -138,6 +139,7 @@ async function startGame(code: string, room: RoomState, players: Player[], kind:
   await store().del(code, ["mg:"]);
   room.phase = "game";
   room.game = { id: id(4), kind, step: "intro", back, prompt: raw.replaceAll("{ad}", players[randomInt(players.length)].name) };
+  if (kind === "yalan" || kind === "casus") [room.game.prompt, room.game.secret] = raw.split("|");
 }
 
 async function advanceGame(code: string, room: RoomState, players: Player[], rows: Rows) {
@@ -167,12 +169,27 @@ async function advanceGame(code: string, room: RoomState, players: Player[], row
       g.boomAt = Date.now() + 20000 + randomInt(25000);
       await s.set(code, "mg:bomb", { holder: on[randomInt(on.length)].id, passes: 0 });
     } else g.endAt = Date.now() + SECS[g.kind] * 1000;
+    if (g.kind === "casus") { g.order = shuffle(on).map((p) => p.id); g.spy = g.order[randomInt(on.length)]; }
     // Tek halka: herkes bir sonrakini çizer, kimse kendine düşmez
     if (g.kind === "ciz") { const o = shuffle(on); g.about = Object.fromEntries(o.map((p, i) => [p.id, o[(i + 1) % o.length].id])); }
   } else if (g.step === "play" && g.kind === "bomba") {
     const loser = rows["mg:bomb"]?.holder as string;
     g.winners = live.has(loser) ? [loser] : [];
     await finish(Object.fromEntries(on.filter((p) => p.id !== loser).map((p) => [p.id, 50])));
+  } else if (g.step === "play" && g.kind === "casus") {
+    g.step = "vote"; g.endAt = Date.now() + SECS.vote * 1000;
+  } else if (g.step === "vote" && g.kind === "casus") {
+    const counts: Record<string, number> = {};
+    for (const v of votes) if (live.has(v.t!)) counts[v.t!] = (counts[v.t!] || 0) + 1;
+    const most = top(counts), caught = most.length === 1 && most[0] === g.spy;
+    g.counts = counts; g.winners = caught ? votes.filter((v) => v.t === g.spy).map((v) => v.by) : live.has(g.spy!) ? [g.spy!] : [];
+    await finish(Object.fromEntries(g.winners.map((p) => [p, caught ? 100 : 200])));
+  } else if (g.step === "play" && g.kind === "don") {
+    // Önce bitirenler bitiş anına göre, sonra yolda kalanlar aldığı yola göre
+    const run = on.map((p) => ({ id: p.id, ...(rows["mg:don:" + p.id] as { n: number; at?: number } | undefined) })).filter((x) => x.n).sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || b.n! - a.n!);
+    g.counts = Object.fromEntries(run.slice(0, 3).map((x, i) => [x.id, DERECE[i]]));
+    g.winners = run.slice(0, 1).map((x) => x.id);
+    await finish(g.counts);
   } else if (g.step === "play" && g.kind === "vur") {
     const counts: Record<string, number> = {};
     for (const p of on) { const n = rows["mg:vur:" + p.id]?.n; if (n) counts[p.id] = n; }
@@ -186,12 +203,14 @@ async function advanceGame(code: string, room: RoomState, players: Player[], row
   } else if (g.step === "play") {
     const subs = players.filter((p) => rows["mg:sub:" + p.id]);
     g.entries = shuffle(subs).map((p) => ({ id: id(3), by: p.id, about: g.about?.[p.id], text: rows["mg:sub:" + p.id].text, img: rows["mg:sub:" + p.id].img }));
+    if (g.kind === "yalan" && g.entries.length) g.entries = shuffle([...g.entries, { id: id(3), text: g.secret, real: true }]);
     // Oylanacak en az iki iş yoksa doğrudan göster
     if (g.entries.length < 2) { g.winners = g.entries.map((e) => e.by!); await finish({}); }
     else { g.step = "vote"; g.endAt = Date.now() + SECS.vote * 1000; }
   } else if (g.step === "vote") {
     for (const e of g.entries!) e.votes = votes.filter((v) => v.t === e.id && v.by !== e.by).length;
-    const points = Object.fromEntries(g.entries!.filter((e) => e.votes).map((e) => [e.by!, e.votes! * 100]));
+    const points: Record<string, number> = Object.fromEntries(g.entries!.filter((e) => e.votes && e.by).map((e) => [e.by!, e.votes! * (g.kind === "yalan" ? 50 : 100)]));
+    if (g.kind === "yalan") { const real = g.entries!.find((e) => e.real)?.id; for (const v of votes) if (v.t === real) points[v.by] = (points[v.by] || 0) + 100; g.counts = points; }
     g.winners = top(points);
     g.entries!.sort((a, b) => b.votes! - a.votes!);
     await finish(points);
@@ -232,7 +251,7 @@ export async function getView(code: string, token: string | null): Promise<View>
     taps,
     live: liveData(rows, room, players),
     me: me ? { id: me.id, live: room.live && rows[liveKey(room) + me.id], vote: cat && rows[prefix + me.id]?.t, guess: rows[`guess:${room.presenterId}:${me.id}`]?.a, score: notes ? rows[notes + me.id] : undefined,
-      ...(g && { sent: Boolean(rows[(g.kind === "zincir" ? step : "mg:sub:") + me.id]), task: g.kind === "zincir" && g.step === "play" ? zTask(rows, g, me.id, room.lang) : undefined, gvote: rows["mg:vote:" + me.id]?.t, own: g.entries?.find((e) => e.by === me.id)?.id, about: g.about?.[me.id] }) } : null,
+      ...(g && { sent: Boolean(rows[(g.kind === "zincir" ? step : "mg:sub:") + me.id]), task: g.kind === "zincir" && g.step === "play" ? zTask(rows, g, me.id, room.lang) : g.kind === "casus" && g.order?.includes(me.id) ? (g.spy === me.id ? { spy: true } : { text: g.secret }) : undefined, gvote: rows["mg:vote:" + me.id]?.t, own: g.entries?.find((e) => e.by === me.id)?.id, about: g.about?.[me.id] }) } : null,
     played: step ? players.filter((p) => rows[step + p.id]).map((p) => p.id) : [],
     bomb: g?.kind === "bomba" ? rows["mg:bomb"] : undefined,
     scores: scoresOf(rows),
@@ -694,7 +713,7 @@ export async function runOp(code: string, token: string | null, body: any): Prom
     case "gsub": {
       const p = needMe();
       const g = room.phase === "game" ? room.game : undefined;
-      if (!g || g.id !== body.game || g.step !== "play" || !["laf", "ciz", "zincir"].includes(g.kind) || Date.now() > g.endAt! + 6000) throw new Oops("Süre doldu.", 409);
+      if (!g || g.id !== body.game || g.step !== "play" || !["laf", "ciz", "zincir", "yalan"].includes(g.kind) || Date.now() > g.endAt! + 6000) throw new Oops("Süre doldu.", 409);
       const text = str(body.text, 90);
       const img = okUrl(body.img) ? body.img : undefined;
       if (g.kind === "zincir") {
@@ -706,8 +725,11 @@ export async function runOp(code: string, token: string | null, body: any): Prom
         await ping(code);
         return { ok: true };
       }
-      if (g.kind === "laf" ? !text : !img) throw new Oops("Boş gönderilmez.");
-      await s.set(code, "mg:sub:" + p.id, g.kind === "laf" ? { text } : { img });
+      if (g.kind !== "ciz" ? !text : !img) throw new Oops("Boş gönderilmez.");
+      // Baş harf ve nokta, hangisinin gerçek olduğunu ele vermesin
+      const lie = text.charAt(0).toLocaleUpperCase(room.lang === "en" ? "en" : "tr") + text.slice(1).replace(/[.\s]+$/, "");
+      if (g.kind === "yalan" && sade(lie) === sade(g.secret!)) throw new Oops("Bu gerçek cevap! Bir palavra uydur.");
+      await s.set(code, "mg:sub:" + p.id, g.kind === "yalan" ? { text: lie } : g.kind === "laf" ? { text } : { img });
       await ping(code);
       return { ok: true };
     }
@@ -716,7 +738,11 @@ export async function runOp(code: string, token: string | null, body: any): Prom
       const g = room.phase === "game" ? room.game : undefined;
       if (!g || g.id !== body.game || !isVoting(g)) throw new Oops("Oylama kapandı.", 409);
       if (g.kind === "kim") { if (!players.some((x) => x.id === body.target)) throw new Oops("Oyuncu yok."); }
-      else {
+      else if (g.kind === "casus") {
+        if (!g.order!.includes(p.id)) throw new Oops("Bu oyun sen gelmeden başladı, bir sonrakine katıl.");
+        if (body.target === p.id) throw new Oops("Kendine oy yok, ayıp.");
+        if (!g.order!.includes(body.target)) throw new Oops("Oyuncu yok.");
+      } else {
         const e = g.entries!.find((x) => x.id === body.target);
         if (!e) throw new Oops("Böyle bir seçenek yok.");
         if (e.by === p.id) throw new Oops("Kendine oy yok, ayıp.");
@@ -736,6 +762,18 @@ export async function runOp(code: string, token: string | null, body: any): Prom
       await s.set(code, "mg:bomb", { holder: body.to, from: p.id, passes: b.passes + 1 });
       await ping(code);
       return { ok: true };
+    }
+    case "gstep": {
+      const p = needMe();
+      const g = room.phase === "game" ? room.game : undefined, now = Date.now(), key = "mg:don:" + p.id;
+      if (!g || g.id !== body.game || g.kind !== "don" || g.step !== "play" || now > g.endAt! + 900) return { ok: false };
+      const had = rows[key] as { n: number; at?: number } | undefined;
+      if (had?.at) return { ok: false };
+      // Saniyede 15 dokunuştan fazlası insan işi değil
+      const n = Math.max(0, Math.min(DON_YOL, Math.floor(Number(body.n) || 0), Math.ceil(((now - g.endAt!) / 1000 + SECS.don) * 15)));
+      await s.set(code, key, n >= DON_YOL ? { n, at: now } : { n });
+      await s.emit("fx:" + code, { type: "step", id: p.id, g: g.id, n, x: Boolean(body.x) });
+      return { ok: true, n };
     }
     case "gthrow": {
       const p = needMe();

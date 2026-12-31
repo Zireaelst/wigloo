@@ -2,12 +2,15 @@ import { t } from "@/lib/dil";
 import type { GameKind } from "./types";
 
 export const GAMES: Record<GameKind, { name: string; emoji: string; rule: string; short: string }> = {
-  laf: { name: t("Laf Cambazı"), emoji: "cay-el", rule: t("Cümleyi telefonundan tamamla. Kim yazdı bilinmeden en komiğe oy verilir."), short: t("Cümleyi en komik sen tamamla") },
-  ciz: { name: t("Sanat Köşesi"), emoji: "kedi-goster", rule: t("Telefonuna gizlice bir arkadaşın düşer. Onu çiz, en iyi eser oylansın."), short: t("Birbirinizi çizin, sergi açılsın") },
-  kim: { name: t("Kim Yapar?"), emoji: "noel-goster", rule: t("En çok kime yakışır? Çoğunluğu tutturan puanı kapar."), short: t("Aranızda en olası kişiyi seçin") },
-  bomba: { name: t("Bomba Kimde?"), emoji: "ayi-sok", rule: t("Bomba sendeyse konuya uygun bir şey söyle, sonra telefonundan birine at."), short: t("Cevabı bağır, bombayı at") },
-  vur: { name: t("Waddly'yi Vur"), emoji: "waddly-sok", rule: t("Waddly TV'de hangi delikten çıkarsa telefonundan oraya at. Kupalı Waddly 3 sayılır, ayıyı vuran 1 kaybeder."), short: t("Deliğinden çıkınca yapıştır") },
-  zincir: { name: t("Kulaktan Kulağa"), emoji: "maymun", rule: t("Bir cümle yaz, yanındaki çizsin, sonraki çizime bakıp ne olduğunu yazsın. Sonunda ne çıktığını TV'de görürsünüz."), short: t("Yaz, çiz, tahmin et, zincir kopsun") },
+  laf: { name: t("Laf Cambazı"), emoji: "o-laf", rule: t("Cümleyi telefonundan tamamla. Kim yazdı bilinmeden en komiğe oy verilir."), short: t("Cümleyi en komik sen tamamla") },
+  ciz: { name: t("Sanat Köşesi"), emoji: "o-ciz", rule: t("Telefonuna gizlice bir arkadaşın düşer. Onu çiz, en iyi eser oylansın."), short: t("Birbirinizi çizin, sergi açılsın") },
+  kim: { name: t("Kim Yapar?"), emoji: "o-kim", rule: t("En çok kime yakışır? Çoğunluğu tutturan puanı kapar."), short: t("Aranızda en olası kişiyi seçin") },
+  bomba: { name: t("Bomba Kimde?"), emoji: "o-bomba", rule: t("Bomba sendeyse konuya uygun bir şey söyle, sonra telefonundan birine at."), short: t("Cevabı bağır, bombayı at") },
+  vur: { name: t("Waddly'yi Vur"), emoji: "o-vur", rule: t("Waddly TV'de hangi delikten çıkarsa telefonundan oraya at. Kupalı Waddly 3 sayılır, ayıyı vuran 1 kaybeder."), short: t("Deliğinden çıkınca yapıştır") },
+  yalan: { name: t("Palavra"), emoji: "waddly-sus", rule: t("Tuhaf ama gerçek bir bilgi, bir kelimesi eksik. İnandırıcı bir palavra uydur, sonra gerçeği bul. Kandırdığın her kişi 50 puan."), short: t("Yalanı uydur, gerçeği bul") },
+  casus: { name: t("Casus Kim?"), emoji: "kedi-sus", rule: t("Herkes aynı kelimeyi görür, casus görmez. Sırayla tek kelimelik ipucu verin, sonra casusu oylayın."), short: t("Kelimeyi bilmeyeni yakala") },
+  don: { name: t("Kıpırdama!"), emoji: "waddly-davul", rule: t("Waddly davul çalarken telefona basa basa koş. Sana dönünce dokunma, yoksa geri kayarsın."), short: t("Davulda koş, bakınca don") },
+  zincir: { name: t("Kulaktan Kulağa"), emoji: "o-zincir", rule: t("Bir cümle yaz, yanındaki çizsin, sonraki çizime bakıp ne olduğunu yazsın. Sonunda ne çıktığını TV'de görürsünüz."), short: t("Yaz, çiz, tahmin et, zincir kopsun") },
 };
 /** Kulaktan Kulağa: çift turlarda yazılır, tek turlarda çizilir. Tek sayıda tur, zincir cümleyle bitsin diye. */
 export const roundsFor = (n: number) => Math.min(5, n % 2 ? n : n - 1);
@@ -63,9 +66,23 @@ export const PROMPTS: Record<GameKind, string[]> = {
     "Uçağa alınmayacak bir şey söyle",
   ],
   vur: ["Waddly nerede?"],
+  don: ["Davul susunca kıpırdama!"],
+  // soru|gerçek cevap
+  yalan: [
+    "İskoçya'nın ulusal hayvanı ____.|Tek boynuzlu at", "Wombatların kakası ____ şeklindedir.|Küp", "Nintendo ilk kurulduğunda ____ satıyordu.|Oyun kâğıdı", "Baloncuklu naylon ilk olarak ____ olsun diye icat edildi.|Duvar kâğıdı",
+    "Avustralya 1932'de ____ ile savaştı ve başaramadı.|Emu kuşları", "Deniz samurları uyurken ayrı düşmemek için ____.|El ele tutuşur", "1830'larda ketçap ____ diye satılıyordu.|İlaç", "Eyfel Kulesi sıcak yaz günlerinde ____.|Uzar",
+    "Danimarka'da 25 yaşına bekâr girenlerin üstüne ____ dökülür.|Tarçın", "İspanya'da yeni yıla girerken 12 tane ____ yenir.|Üzüm", "Japonya'da Noel'de pek çok aile ____ yer.|Kızarmış tavuk", "Danimarka'da yılbaşında arkadaşların kapısına ____ atılır.|Tabak",
+    "Bazı penguenler sevdiğine ____ hediye eder.|Çakıl taşı", "Kolombiya'da yeni yılda çok gezmek için gece ____ ile dolaşılır.|Boş bavul", "Ahtapotun kanı ____ renktir.|Mavi", "İsviçre'de tek başına ____ beslemek yasaktır.|Kobay",
+    "Uzayda enstrümanla çalınan ilk şarkı ____.|Jingle Bells", "Venüs'te bir gün ____ daha uzundur.|Bir yıldan", "Oxford'da ders verilmeye ____ İmparatorluğu kurulmadan önce başlandı.|Aztek", "İtalya'da yılbaşında şans getirsin diye kırmızı ____ giyilir.|İç çamaşırı",
+  ],
+  // ipucu olarak herkese görünen tür|casusun bilmediği kelime
+  casus: [
+    "Yiyecek|Lahmacun", "Yiyecek|Turşu", "Yiyecek|Sütlaç", "Yiyecek|Patlamış mısır", "Mekân|Berber", "Mekân|Havaalanı", "Mekân|Düğün salonu", "Mekân|Diş hekimi", "Hayvan|Penguen", "Hayvan|Deve", "Hayvan|Kirpi", "Hayvan|Papağan",
+    "Eşya|Şemsiye", "Eşya|Terlik", "Eşya|Kumanda", "Eşya|Çaydanlık", "Meslek|Pilot", "Meslek|Palyaço", "Meslek|Muhtar", "Yılbaşı|Kardan adam", "Yılbaşı|Piyango bileti", "Yılbaşı|Tombala", "Taşıt|Dolmuş", "Taşıt|Teleferik",
+  ],
   zincir: ["Yaz, çiz, tahmin et"],
 };
-export const SECS = { laf: 60, ciz: 80, kim: 25, vote: 35, vur: 40 };
+export const SECS = { laf: 60, ciz: 80, kim: 25, vote: 35, vur: 40, yalan: 60, casus: 120, don: 45 };
 /** Waddly'yi Vur: deliklerin sırası oyunun kimliğinden çıkar; TV, telefon ve sunucu aynı planı görür */
 export type Cikis = { at: number; d: number; hole: number; kim: "waddly" | "kupa" | "ayi" };
 export const HOLES = 6;
@@ -83,9 +100,20 @@ export function vurPlan(id: string): Cikis[] {
   }
   return out;
 }
-export const vurAt = (plan: Cikis[], ms: number) => plan.findIndex((c) => ms >= c.at && ms < c.at + c.d);
+export const vurAt = (plan: { at: number; d: number }[], ms: number) => plan.findIndex((c) => ms >= c.at && ms < c.at + c.d);
+/** Kıpırdama!: davulun çaldığı ve Waddly'nin baktığı aralar, yine oyunun kimliğinden */
+export const DON_YOL = 100, DON_GERI = 15, DON_PAY = 450;
+export function donPlan(id: string): { at: number; d: number; bak: boolean }[] {
+  const out = [], toplam = SECS.don * 1000;
+  let s = parseInt(id, 16) || 1;
+  const r = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let at = 1500, bak = false; at < toplam; bak = !bak) { const d = Math.min(toplam - at, Math.round(bak ? 1500 + r() * 1300 : 1700 + r() * 3000)); out.push({ at, d, bak }); at += d; }
+  return out;
+}
 /** Kendi konusu yazılamayan oyunlar */
-export const KONUSUZ: GameKind[] = ["zincir", "vur"];
+export const KONUSUZ: GameKind[] = ["zincir", "vur", "yalan", "casus", "don"];
+/** Yarışta ilk üçün puanı */
+export const DERECE = [200, 150, 100];
 export const SOUNDS = [
   { id: "davul", emoji: "ayi-davul", name: t("Ba dum tss") },
   { id: "trombon", emoji: "cay-sok", name: t("Hüsran") },

@@ -14,7 +14,7 @@ Waddly is exactly the penguin in `public/k/penguen.webp`. Always attach that pic
 
 ## Wanted
 
-Done so far: home page (1), cast (2), six poses (4, `public/k/waddly-*.webp`) and things to throw (6, `public/k/f-*.webp`, splats `public/k/s-*.webp`). The Plot Twist award (3) still shows an older turtle character.
+Done so far: home page (1), cast (2), the Plot Twist award (3), six poses (4, `public/k/waddly-*.webp`), things to throw (6, `public/k/f-*.webp`, splats `public/k/s-*.webp`) and six game covers (`public/k/o-*.webp`).
 
 ### 1. Home page, `public/k/ana.webp` (16:9)
 
@@ -102,5 +102,25 @@ Attach `docs/cizim/characters.png`.
 ```text
 Create a new image, 2:1. A sticker sheet with exactly 8 separate character portraits in a clean 4 x 2 grid. Match the art style of the attached sheet exactly: head and shoulders, facing the viewer, one funny accessory each. Thick black outlines, halftone dot shading, flat colors, 1990s TV variety show screenprint. 
 In this order: 1. a polar bear with a blue scarf, 2. a reindeer with string lights on its antlers, 3. a snowman with a crooked top hat, 4. a gingerbread man with a bow tie, 5. a baby seal with swimming goggles, 6. a mint green axolotl with a woolly hat, 7. a corgi with a yellow raincoat hood, 8. a retro robot with a TV for a head.
+Every drawing is the same size, centered in its cell, with wide empty space around it, nothing touching or cropped. Perfectly flat solid #FF00FF background, no pink or magenta inside the drawings, no shadows, no grid lines, no numbers, no text.
+```
+
+### 10. Covers for the newest games (3:2)
+
+Attach `public/k/penguen.webp`. Bluff, Find the Spy and Freeze! still borrow other drawings.
+
+```text
+Create a new image, 3:2. A sticker sheet with exactly 6 separate drawings of the exact penguin from the attached picture, in the same art style, in a clean 3 x 2 grid. In every drawing it has the same head shape, orange beak, red ribbed beanie with the cream pom-pom and plain cream belly. Do not redesign it. No sunglasses, no jacket, no clothes except the beanie.
+In this order: 1. telling a lie with a sly smile, one flipper behind its back with the tips crossed, 2. hiding behind an open newspaper with two eye holes cut in it, only the beanie and eyes showing above, 3. running fast to the right, side view, sweating, 4. frozen stiff in the middle of a running step, eyes wide, 5. sliding on its belly to the left with a cloud of snow, 6. holding a big magnifying glass in front of one eye, the eye looks huge.
+Every drawing is the same size, centered in its cell, with wide empty space around it, nothing touching or cropped. Perfectly flat solid #FF00FF background, no pink or magenta inside the drawings, no shadows, no grid lines, no numbers, no text.
+```
+
+### 11. More player characters (2:1)
+
+Attach `docs/cizim/characters.png`.
+
+```text
+Create a new image, 2:1. A sticker sheet with exactly 8 separate character portraits in a clean 4 x 2 grid. Match the art style of the attached sheet exactly: head and shoulders, facing the viewer, one funny accessory each. Thick black outlines, halftone dot shading, flat colors, 1990s TV variety show screenprint.
+In this order: 1. a seagull stealing a bread ring, 2. a grumpy pigeon with a gold chain, 3. a hedgehog with a bow tie, 4. a camel with a neck pillow, 5. a raccoon with a headlamp, 6. a sloth with a sleep mask on its forehead, 7. a flamingo with round glasses, painted in tomato red and cream, not pink, 8. a slice of pizza with a face and a chef hat.
 Every drawing is the same size, centered in its cell, with wide empty space around it, nothing touching or cropped. Perfectly flat solid #FF00FF background, no pink or magenta inside the drawings, no shadows, no grid lines, no numbers, no text.
 ```

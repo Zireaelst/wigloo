@@ -11,7 +11,7 @@ html, body { background: var(--mavi); }
 
 /* Kabartma yazı */
 .home-l h1, .phone.join h1, .bigmsg h1, .duel-p h1, .title h1, .lobby header h1, .roll h1, .wheel-t h1, .guess-s h1, .vote-s h1, .drum h1, .duel-s h1, .win-t h1, .jury h1, .finale h1, .midnight h1, .midnight b, .finale-p h1,
-.g-intro h1, .g-play h1, .g-show h1, .g-who h1, .g-boom h1, .g-mid h1, .g-vur h1, .draw h1 {
+.g-intro h1, .g-play h1, .g-show h1, .g-who h1, .g-boom h1, .g-mid h1, .g-vur h1, .g-don h1, .draw h1 {
   color: var(--sari); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; letter-spacing: .012em; filter: drop-shadow(.055em .06em 0 var(--hs, var(--kirmizi)));
 }
 .p-vote, .p-voteIntro { --hs: #111; } .p-game { --hs: #111; } .p-game :is(h1) { color: var(--kagit); }

@@ -56,5 +56,17 @@ export const PROMPTS_EN: Record<GameKind, string[]> = {
     "Name something you can't take on a plane",
   ],
   vur: ["Where's Waddly?"],
+  don: ["Drum stops, you freeze!"],
+  yalan: [
+    "The national animal of Scotland is the ____.|Unicorn", "Wombat poop is shaped like a ____.|Cube", "When Nintendo was founded, it sold ____.|Playing cards", "Bubble wrap was first invented to be ____.|Wallpaper",
+    "In 1932 Australia went to war against ____ and failed.|Emus", "Sea otters ____ so they don't drift apart while sleeping.|Hold hands", "In the 1830s ketchup was sold as ____.|Medicine", "On hot summer days the Eiffel Tower ____.|Grows taller",
+    "In Denmark, people still single at 25 get covered in ____.|Cinnamon", "In Spain people eat 12 ____ as the new year begins.|Grapes", "Many families in Japan eat ____ at Christmas.|Fried chicken", "On New Year's Eve, Danes throw ____ at their friends' doors.|Plates",
+    "Some penguins give the one they love a ____.|Pebble", "To travel a lot in the new year, Colombians walk around with an empty ____.|Suitcase", "Octopus blood is ____.|Blue", "In Switzerland it's illegal to keep just one ____.|Guinea pig",
+    "The first song played on instruments in space was ____.|Jingle Bells", "A day on Venus is longer than ____.|Its year", "Teaching at Oxford began before the ____ Empire existed.|Aztec", "Italians wear red ____ on New Year's Eve for luck.|Underwear",
+  ],
+  casus: [
+    "Food|Pancake", "Food|Pickle", "Food|Sushi", "Food|Popcorn", "Place|Barber shop", "Place|Airport", "Place|Wedding hall", "Place|Dentist", "Animal|Penguin", "Animal|Camel", "Animal|Hedgehog", "Animal|Parrot",
+    "Object|Umbrella", "Object|Flip-flop", "Object|Remote control", "Object|Teapot", "Job|Pilot", "Job|Clown", "Job|Mayor", "Holidays|Snowman", "Holidays|Lottery ticket", "Holidays|Bingo", "Vehicle|Taxi", "Vehicle|Cable car",
+  ],
   zincir: ["Write, draw, guess"],
 };

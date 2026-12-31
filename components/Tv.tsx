@@ -78,6 +78,8 @@ function Studio({ code, token, mini }: { code: string; token: string; mini?: boo
   useEffect(() => { if (!dj) return; const t = setTimeout(() => setDj(null), 2200); return () => clearTimeout(t); }, [dj]);
   const onFx = useCallback((e: FxEvent) => {
     if (e.type === "taps") { setTaps((t) => ({ ...t, [e.id]: Math.max(t[e.id] || 0, e.n) })); return; }
+    // Yarış: oyuncu başına yol; "!" yakalandığı an
+    if (e.type === "step") { const k = e.g + e.id; setTaps((t) => ({ ...t, [k]: e.n, ...(e.x ? { [k + "!"]: Date.now() } : {}) })); return; }
     if (e.type === "laser") { setLaser((l) => (l && l.t > e.t ? l : e)); return; }
     if (e.type === "throw") { splat.current?.(e); return; }
     if (e.type === "react") clap.current += Object.values(e.emojis).reduce((a, b) => a + b, 0);
@@ -159,7 +161,7 @@ function Studio({ code, token, mini }: { code: string; token: string; mini?: boo
         {phase === "vote" && <Vote view={view} />}
         {phase === "awardsIntro" && <Title t={t("Ve şimdi ödül töreni")} s={t("Zarflar mühürlü, jüri tarafsız, kupalar parlak.")} drum />}
         {phase === "award" && <Award view={view} room={room} taps={taps} />}
-        {phase === "game" && view.room.game && <GameS view={view} room={room} party={party} splat={splat} />}
+        {phase === "game" && view.room.game && <GameS view={view} room={room} party={party} splat={splat} taps={taps} />}
         {phase === "finale" && <Finale view={view} />}
       </div>
       {phase !== "score" && <div className="floats" aria-hidden>{floats.map((f) => <i key={f.id} style={{ left: phase === "present" ? `${f.x < 50 ? f.x * 0.12 : 89 + (f.x - 50) * 0.13}%` : `${f.x}%`, "--s": f.s, animationDelay: f.d + "s" } as CSSProperties}><Emo e={f.e} /></i>)}</div>}

@@ -152,7 +152,8 @@ export function Editor({ code, token, me }: { code: string; token: string; me: P
   if (!deck) return err ? <div className="card"><p className="err">{err}</p><button className="btn" onClick={load}>{t("Yeniden dene")}</button></div> : <p className="muted pad">{t("Sunumun geliyor…")}</p>;
   const open = deck.slides.find((s) => s.id === openId);
   const status = saved === "ok" ? t("Kaydedildi") : saved === "wait" ? t("Kaydediliyor…") : t("Kaydedilemedi, yeniden deneniyor");
-  const PdfInput = () => <input type="file" accept="application/pdf,.pdf" onChange={(e) => { addPdf(e.target.files?.[0]); e.target.value = ""; }} />;
+  // Bileşen değil öğe: her çizimde yeniden yaratılırsa dosya penceresi açıkken seçilen PDF kaybolur
+  const pdfInput = <input type="file" accept="application/pdf,.pdf" onChange={(e) => { addPdf(e.target.files?.[0]); e.target.value = ""; }} />;
 
   if (open) return (
     <SlideForm
@@ -172,7 +173,7 @@ export function Editor({ code, token, me }: { code: string; token: string; me: P
       {!deck.slides.length ? (
         <div className="starts">
           <h2>{t("Sunumunu nasıl hazırlayacaksın?")}</h2>
-          <label className="start s1"><PdfInput /><Emo e="📄" /><strong>{t("PDF yükle")}</strong><span>{t("Canva, PowerPoint ya da Keynote'tan PDF olarak indir, buraya bırak. Her sayfa bir slayt olur.")}</span></label>
+          <label className="start s1">{pdfInput}<Emo e="📄" /><strong>{t("PDF yükle")}</strong><span>{t("Canva, PowerPoint ya da Keynote'tan PDF olarak indir, buraya bırak. Her sayfa bir slayt olur.")}</span></label>
           <button className="start s2" onClick={() => setTpl(true)}><Emo e="ayi-goster" /><strong>{t("Hazır şablonla başla")}</strong><span>{t("4 şablondan birini seç, yazıları ve fotoğrafları değiştir, bitti.")}</span></button>
           <button className="start s3" onClick={() => openAdd(null)}><Emo e="kedi-goster" /><strong>{t("Sıfırdan yap")}</strong><span>{t("Slaytları tek tek kendin seç.")}</span></button>
         </div>
@@ -206,7 +207,7 @@ export function Editor({ code, token, me }: { code: string; token: string; me: P
 
       {adding && (
         <Sheet title={spot === null ? t("Slayt ekle") : t("{0}. slayttan sonra ekle", spot)} close={() => setAdding(false)}>
-            <label className="start s1 slim"><PdfInput /><Emo e="📄" /><strong>{t("PDF yükle")}</strong><span>{spot === null ? t("Sayfalar sona eklenir") : t("Sayfalar buraya girer")}</span></label>
+            <label className="start s1 slim">{pdfInput}<Emo e="📄" /><strong>{t("PDF yükle")}</strong><span>{spot === null ? t("Sayfalar sona eklenir") : t("Sayfalar buraya girer")}</span></label>
             <label className="start s4 slim"><input type="file" accept="image/*" multiple onChange={(e) => { const at = spot; setAdding(false); upload(e.target.files, (u) => put(at, ...u.map((x) => mk("photo", { photos: [x], theme: "gece", anim: "slide" })))); }} /><Emo e="📸" /><strong>{t("Toplu fotoğraf")}</strong><span>{t("Seçtiğin her fotoğraf bir slayt olur")}</span></label>
             <div className="kinds">
               {(Object.keys(KIND_INFO) as SlideKind[]).filter((k) => k !== "page").map((k) => (
