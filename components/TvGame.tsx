@@ -155,13 +155,13 @@ function Don({ view, room, taps }: { view: View; room: Room; taps: Record<string
 function Clues({ view, left }: { view: View; left: number }) {
   const g = view.room.game!, vote = g.step === "vote";
   return (
-    <div className="g-play g-casus"><p>{vote ? t("Telefonundan casusu seç") : t("Sırayla tek kelimelik ipucu verin, kelimeyi söylemeyin")}</p><h1>{vote ? t("Casus kim?") : g.prompt}</h1><Secs left={left} />
+    <div className="g-play g-casus">{vote && <span className="g-art"><Emo e="waddly-buyutec" /></span>}<p>{vote ? t("Telefonundan casusu seç") : t("Sırayla tek kelimelik ipucu verin, kelimeyi söylemeyin")}</p><h1>{vote ? t("Casus kim?") : g.prompt}</h1><Secs left={left} />
       {vote ? <Done view={view} text={t("oy verdi")} /> : <ol>{g.order!.map((id) => view.players.find((p) => p.id === id)).filter(Boolean).map((p, i) => <li key={p!.id}><Avatar p={p} /><b>{i + 1}. {p!.name}</b></li>)}</ol>}</div>
   );
 }
 function Spy({ view }: { view: View }) {
   const g = view.room.game!, spy = view.players.find((p) => p.id === g.spy), kacti = Boolean(g.winners?.includes(g.spy!));
-  return <div className="g-boom g-spy"><span className="g-art">{spy ? <Avatar p={spy} /> : <Emo e="kedi-sus" />}</span><h1>{!spy ? t("Casus stüdyoyu terk etti") : kacti ? t("{0} casustu ve kaçtı!", spy.name) : t("{0} casustu, yakalandı!", spy.name)}</h1><p>{t("Gizli kelime: {0}", g.secret)}. {kacti ? t("200 puan casusun.") : t("Onu bilen herkese 100 puan.")}</p></div>;
+  return <div className="g-boom g-spy"><span className="g-art">{spy ? <Avatar p={spy} /> : <Emo e="o-casus" />}</span><h1>{!spy ? t("Casus stüdyoyu terk etti") : kacti ? t("{0} casustu ve kaçtı!", spy.name) : t("{0} casustu, yakalandı!", spy.name)}</h1><p>{t("Gizli kelime: {0}", g.secret)}. {kacti ? t("200 puan casusun.") : t("Onu bilen herkese 100 puan.")}</p></div>;
 }
 
 /** Delikler, içinden çıkanlar ve atılanlar. Kim nerede, plandan okunur; isabeti sunucu söyler. */

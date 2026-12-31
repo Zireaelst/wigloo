@@ -7,9 +7,9 @@ export const GAMES: Record<GameKind, { name: string; emoji: string; rule: string
   kim: { name: t("Kim Yapar?"), emoji: "o-kim", rule: t("En çok kime yakışır? Çoğunluğu tutturan puanı kapar."), short: t("Aranızda en olası kişiyi seçin") },
   bomba: { name: t("Bomba Kimde?"), emoji: "o-bomba", rule: t("Bomba sendeyse konuya uygun bir şey söyle, sonra telefonundan birine at."), short: t("Cevabı bağır, bombayı at") },
   vur: { name: t("Waddly'yi Vur"), emoji: "o-vur", rule: t("Waddly TV'de hangi delikten çıkarsa telefonundan oraya at. Kupalı Waddly 3 sayılır, ayıyı vuran 1 kaybeder."), short: t("Deliğinden çıkınca yapıştır") },
-  yalan: { name: t("Palavra"), emoji: "waddly-sus", rule: t("Tuhaf ama gerçek bir bilgi, bir kelimesi eksik. İnandırıcı bir palavra uydur, sonra gerçeği bul. Kandırdığın her kişi 50 puan."), short: t("Yalanı uydur, gerçeği bul") },
-  casus: { name: t("Casus Kim?"), emoji: "kedi-sus", rule: t("Herkes aynı kelimeyi görür, casus görmez. Sırayla tek kelimelik ipucu verin, sonra casusu oylayın."), short: t("Kelimeyi bilmeyeni yakala") },
-  don: { name: t("Kıpırdama!"), emoji: "waddly-davul", rule: t("Waddly davul çalarken telefona basa basa koş. Sana dönünce dokunma, yoksa geri kayarsın."), short: t("Davulda koş, bakınca don") },
+  yalan: { name: t("Palavra"), emoji: "o-yalan", rule: t("Tuhaf ama gerçek bir bilgi, bir kelimesi eksik. İnandırıcı bir palavra uydur, sonra gerçeği bul. Kandırdığın her kişi 50 puan."), short: t("Yalanı uydur, gerçeği bul") },
+  casus: { name: t("Casus Kim?"), emoji: "o-casus", rule: t("Herkes aynı kelimeyi görür, casus görmez. Sırayla tek kelimelik ipucu verin, sonra casusu oylayın."), short: t("Kelimeyi bilmeyeni yakala") },
+  don: { name: t("Kıpırdama!"), emoji: "waddly-kos", rule: t("Waddly davul çalarken telefona basa basa koş. Sana dönünce dokunma, yoksa geri kayarsın."), short: t("Davulda koş, bakınca don") },
   zincir: { name: t("Kulaktan Kulağa"), emoji: "o-zincir", rule: t("Bir cümle yaz, yanındaki çizsin, sonraki çizime bakıp ne olduğunu yazsın. Sonunda ne çıktığını TV'de görürsünüz."), short: t("Yaz, çiz, tahmin et, zincir kopsun") },
 };
 /** Kulaktan Kulağa: çift turlarda yazılır, tek turlarda çizilir. Tek sayıda tur, zincir cümleyle bitsin diye. */

@@ -14,7 +14,7 @@ Waddly is exactly the penguin in `public/k/penguen.webp`. Always attach that pic
 
 ## Wanted
 
-Done so far: home page (1), cast (2), the Plot Twist award (3), six poses (4, `public/k/waddly-*.webp`), things to throw (6, `public/k/f-*.webp`, splats `public/k/s-*.webp`) and six game covers (`public/k/o-*.webp`).
+Done so far: home page (1), cast (2), the Plot Twist award (3), six poses (4, `public/k/waddly-*.webp`), things to throw (6, `public/k/f-*.webp`, splats `public/k/s-*.webp`), game covers (10, `public/k/o-*.webp`) and 16 more player characters (9 and 11).
 
 ### 1. Home page, `public/k/ana.webp` (16:9)
 
@@ -107,7 +107,7 @@ Every drawing is the same size, centered in its cell, with wide empty space arou
 
 ### 10. Covers for the newest games (3:2)
 
-Attach `public/k/penguen.webp`. Bluff, Find the Spy and Freeze! still borrow other drawings.
+Attach `public/k/penguen.webp`.
 
 ```text
 Create a new image, 3:2. A sticker sheet with exactly 6 separate drawings of the exact penguin from the attached picture, in the same art style, in a clean 3 x 2 grid. In every drawing it has the same head shape, orange beak, red ribbed beanie with the cream pom-pom and plain cream belly. Do not redesign it. No sunglasses, no jacket, no clothes except the beanie.

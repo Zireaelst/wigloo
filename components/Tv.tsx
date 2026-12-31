@@ -238,7 +238,7 @@ function Lobby({ view }: { view: View }) {
       <div className="lobby-r">
         <div className="lobby-h"><h2>{view.players.length ? t("Bu gecenin konukları") : t("Kodu okut, sahneye çık")}</h2>{view.players.length > 0 && <p className="lobby-n">{readyN === view.players.length ? t("Bütün sunumlar hazır") : t("{0} / {1} sunum hazır", readyN, view.players.length)}</p>}</div>
         {!view.players.length && <div className="lobby-e"><Emo e="grup" /></div>}
-        <ul className={"cast" + (view.players.length > 8 ? " many" : "")}>{view.players.map((p) => (
+        <ul className={"cast" + (view.players.length > 8 ? " many" : "") + (view.players.length > 12 ? " cok" : "")}>{view.players.map((p) => (
           <li key={p.id} style={{ "--c": p.color } as CSSProperties}><Avatar p={p} />{p.slideCount > 0 && <em><Emo e="✅" /></em>}<div><b>{p.name}</b><span>{p.open ? t("Telefonu bekleniyor") : p.nick || t("Sürpriz konuk")}</span></div></li>
         ))}</ul>
       </div>

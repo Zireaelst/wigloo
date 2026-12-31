@@ -28,7 +28,8 @@ export const JURI_TITLES = [
 
 export const COLORS = ["#FFC81E", "#FF5A3C", "#19B8A6", "#FF8FB8", "#7FC8FF", "#B7E04A", "#FF9F1C", "#C9A7FF", "#F4F1DE", "#5BE3C0"];
 
-export const CHARS = ["🐢", "🎅", "🐱", "🍵", "🐻", "🦊", "🐼", "🐯", "🐸", "🦄", "🦉", "🐨", "🦁", "🐵", "🐷", "🐔", "🐧"];
+export const CHARS = ["🐢", "🎅", "🐱", "🍵", "🐻", "🦊", "🐼", "🐯", "🐸", "🦄", "🦉", "🐨", "🦁", "🐵", "🐷", "🐔", "🐧",
+  "🐻‍❄️", "🦌", "⛄", "🍪", "🦭", "🦎", "🐶", "🤖", "🐦", "🕊️", "🦔", "🐫", "🦝", "🦥", "🦩", "🍕"];
 export const charOf = (p: { id: string; char?: string }) => p.char || CHARS[parseInt(p.id.slice(0, 6), 16) % CHARS.length] || CHARS[0];
 /** Kadronun pozları; adları public/k içindeki dosyalar */
 export const POSES = ["waddly", "noel", "kedi", "cay", "ayi"].flatMap((c) => ["el", "goster", "sok", "kupa", "sus", "davul"].map((p) => `${c}-${p}`));

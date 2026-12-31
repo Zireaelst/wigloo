@@ -24,7 +24,7 @@ const kurallar = async () => {
 
   await op(host, { op: "game", kind: "don" }); await nx(); g = (await vw()).room.game; const plan = donPlan(g.id); ok("kıpırdama: koşma ve durma sırayla, süreyi doldurur", !plan[0].bak && plan.every((c, i) => !i || c.bak !== plan[i - 1].bak) && plan.at(-1).at + plan.at(-1).d === SECS.don * 1000);
   const hile = await op(B[0], { op: "gstep", game: g.id, n: 100 }); ok("kıpırdama: ilk saniyede yolu bitiremez", hile.n < 60, String(hile.n));
-  const b6 = (await vw()).scores; await op(B[1], { op: "gstep", game: g.id, n: 5 }); await op(B[2], { op: "gstep", game: g.id, n: 3 }); await op(B[3], { op: "gstep", game: g.id, n: 2 }); await op(B[0], { op: "gstep", game: g.id, n: 0, x: true }); await nx(); v = await vw();
+  const b6 = (await vw()).scores; await bekle(600); /* ilk anlarda hile sınırı 5 adımı bile kırpar */ await op(B[1], { op: "gstep", game: g.id, n: 5 }); await op(B[2], { op: "gstep", game: g.id, n: 3 }); await op(B[3], { op: "gstep", game: g.id, n: 2 }); await op(B[0], { op: "gstep", game: g.id, n: 0, x: true }); await nx(); v = await vw();
   ok("kıpırdama: ilk üç 200, 150, 100", [200, 150, 100].every((p, i) => v.scores[id(i + 1)] - (b6[id(i + 1)] || 0) === p) && v.room.game.winners.join() === id(1));
 };
 const ekranlar = async () => {

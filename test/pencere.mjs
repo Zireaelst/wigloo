@@ -43,5 +43,5 @@ export async function katil(p, yol, i, char = true) {
   const unvan = p.getByLabel(/unvanın/); if (await unvan.count()) await unvan.fill(nick);
   await p.locator("form button.big").click();
   await p.locator(".who").waitFor();
-  if (char) { await p.getByRole("button", { name: "Karakter " + c }).click(); await p.locator(`[aria-label="Karakter ${c}"][aria-pressed=true]`).waitFor(); }
+  if (char) { await p.getByRole("button", { name: "Karakter " + c, exact: true }).click(); await p.locator(`[aria-label="Karakter ${c}"][aria-pressed=true]`).waitFor(); }
 }

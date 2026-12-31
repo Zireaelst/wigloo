@@ -40,6 +40,8 @@ try {
   const bt = (await istek("/" + B, null, { op: "join", name: "Naz" })).token; await yukle(B, bt); for (const r of sb.kv.values()) if (r.room === B) r.updated_at = new Date(Date.now() - 31 * 864e5).toISOString();
   const c = await (await cop("Bearer cop")).json(); ok("30 gündür kullanılmayan yayın dosyalarıyla silinir", c.silinen === 1 && !varMi(B) && !dosyaVar(B)); ok("listeden de düşer", !(await hesap(mert)).yayinlar.length); ok("ötekine dokunmaz", varMi(A) && dosyaVar(A));
   // Hesap silme, ekrandan
+  // Silinecek yayının açık kalan yönetim sayfası 404 alır; hata sayılmasın diye önce kapanır
+  ok("açık sayfa silinecek yayının", m.url().endsWith(A)); await m.close();
   n.on("dialog", (d) => d.accept()); await n.getByRole("button", { name: "Hesabımı sil" }).click(); await n.getByRole("heading", { name: "Yayınların" }).waitFor({ state: "detached" });
   ok("hesap silinince her şeyi gider", !varMi(A) && !dosyaVar(A) && ![...sb.kisi.values()].some((k) => k.email === "ece@ornek.test")); ok("silinen hesabın anahtarı geçmez", (await kur(ece, "x")).s === 401);
   const g = await W.telefon("gizlilik"); await g.goto(BASE + "/gizlilik"); await g.getByRole("heading", { name: "Ne saklanır?" }).waitFor(); await W.cek(g, "gizlilik"); await W.tasma(g, "gizlilik");

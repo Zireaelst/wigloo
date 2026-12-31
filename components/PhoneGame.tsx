@@ -25,9 +25,9 @@ export function GameP(p: P) {
     const total = <p className="muted">{t("Toplam reytingin: {0} puan", view.scores[me.id] || 0)}</p>;
     if (g.kind === "zincir") return <div className="stack"><Card e="👀" t={t("Zincirler TV'de")} s={t("Kim bozdu, birlikte bulun. Emojiler serbest.")} />{total}</div>;
     if (g.kind === "bomba") return <div className="stack"><Card hot={won} e={won ? "💥" : "😮‍💨"} t={won ? t("Elinde patladı!") : t("Kurtuldun")} s={won ? t("Bu gece seni unutmayacağız.") : t("50 puan senin.")} />{total}</div>;
-    if (g.kind === "don") { const n = g.counts?.[me.id] || 0; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : "waddly-davul"} t={won ? t("Kazandın!") : n ? t("İlk üçe girdin!") : t("Yarış bitti")} s={n ? t("{0} puan senin.", n) : undefined} />{total}</div>; }
-    if (g.kind === "casus") { const spy = g.spy === me.id; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : "kedi-sus"} t={spy ? (won ? t("Kaçmayı başardın!") : t("Yakalandın!")) : won ? t("Casusu bildin!") : t("Casusu kaçırdın")} s={won ? t("{0} puan senin.", spy ? 200 : 100) : t("Gizli kelime: {0}", g.secret)} />{total}</div>; }
-    if (g.kind === "yalan") { const n = g.counts?.[me.id] || 0, bildi = Boolean(view.me?.gvote) && g.entries?.find((x) => x.real)?.id === view.me?.gvote; return <div className="stack"><Card hot={won} e={bildi ? "🎯" : "waddly-sus"} t={bildi ? t("Gerçeği buldun!") : view.me?.gvote ? t("Palavraya kandın") : t("Sonuçlar TV'de")} s={(e?.votes ? t("{0} kişiyi kandırdın.", e.votes) + " " : "") + (n ? t("{0} puan senin.", n) : "") || undefined} />{total}</div>; }
+    if (g.kind === "don") { const n = g.counts?.[me.id] || 0; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : "waddly-kay"} t={won ? t("Kazandın!") : n ? t("İlk üçe girdin!") : t("Yarış bitti")} s={n ? t("{0} puan senin.", n) : undefined} />{total}</div>; }
+    if (g.kind === "casus") { const spy = g.spy === me.id; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : "waddly-buyutec"} t={spy ? (won ? t("Kaçmayı başardın!") : t("Yakalandın!")) : won ? t("Casusu bildin!") : t("Casusu kaçırdın")} s={won ? t("{0} puan senin.", spy ? 200 : 100) : t("Gizli kelime: {0}", g.secret)} />{total}</div>; }
+    if (g.kind === "yalan") { const n = g.counts?.[me.id] || 0, bildi = Boolean(view.me?.gvote) && g.entries?.find((x) => x.real)?.id === view.me?.gvote; return <div className="stack"><Card hot={won} e={bildi ? "🎯" : "o-yalan"} t={bildi ? t("Gerçeği buldun!") : view.me?.gvote ? t("Palavraya kandın") : t("Sonuçlar TV'de")} s={(e?.votes ? t("{0} kişiyi kandırdın.", e.votes) + " " : "") + (n ? t("{0} puan senin.", n) : "") || undefined} />{total}</div>; }
     if (g.kind === "vur") { const n = g.counts?.[me.id] || 0; return <div className="stack"><Card hot={won} e={won ? "waddly-kupa" : n ? "🎯" : "waddly-sus"} t={won ? t("En keskin nişancı sensin!") : n ? t("{0} sayı yaptın", n) : t("Waddly kaçtı!")} s={n ? t("{0} puan senin.", n * 10) : undefined} />{total}</div>; }
     if (g.kind === "kim") { const hit = view.me?.gvote && g.winners?.includes(view.me.gvote); return <div className="stack"><Card hot={Boolean(hit)} e={won ? "👑" : hit ? "🎯" : "🫵"} t={won ? t("Seni seçtiler") : hit ? t("Çoğunluğu bildin") : t("Sonuç TV'de")} s={hit ? t("100 puan senin.") : undefined} />{total}</div>; }
     return <div className="stack"><Card hot={won} e={won ? "🏆" : "👏"} t={won ? t("Kazandın!") : e?.votes ? t("{0} oy aldın", e.votes) : t("Sonuçlar TV'de")} s={e?.votes ? t("{0} puan senin.", e.votes * 100) : undefined} />{total}</div>;
@@ -219,7 +219,7 @@ function Don({ view, room }: P) {
   return (
     <section className={"duel-p don-p" + (bak ? " bak" : "")}>
       <h1>{bitti ? t("Vardın!") : i < 0 ? t("Hazır ol") : donuk ? t("Yakalandın!") : bak ? t("KIPIRDAMA!") : t("KOŞ!")}</h1>
-      <button disabled={i < 0 || bitti} aria-label={t("Koş")} onPointerDown={bas}><Emo e={bitti ? "waddly-kupa" : bak ? "o-kim" : "waddly-davul"} /></button>
+      <button disabled={i < 0 || bitti} aria-label={t("Koş")} onPointerDown={bas}><Emo e={bitti ? "waddly-kupa" : donuk ? "waddly-don" : bak ? "o-kim" : "waddly-kos"} /></button>
       <progress max={DON_YOL} value={n.current} />
       <p>{donuk ? t("{0} adım geri kaydın.", DON_GERI) : t("{0} / {1} adım", n.current, DON_YOL)}</p>
     </section>
